@@ -197,7 +197,8 @@
     "agentOutOfScopeTransfer_chainRejected": "rejected at broadcast: window does not list 0x000000000000000000000000000000000000dEaD as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted [cosmossdk.io/errors@v1.0.2/errors.go:77]",
     "aaAuthenticatorRelinked": "F08B3AB79A359F87ED69725B4DAC1A24CB46FEA00E1B9B7DDEEF46E968DC4E7B",
     "vendorSubmittedInvoice6": "D1A34200F885E9D365C547351F92255D0D683A3EEAAF1BEFCD13928C8C5EF818",
-    "agentPaidInvoice6_llmApprovedAfterFix": "1B4FDF84A2F77247D02C17B2FAA18D47D97F4A83FF0F64AA005D9630B34DF681"
+    "agentPaidInvoice6_llmApprovedAfterFix": "1B4FDF84A2F77247D02C17B2FAA18D47D97F4A83FF0F64AA005D9630B34DF681",
+    "agentWindowRenewedByGuardian": "C34C9806C72CAEF2DCE4D16E43198ED0553203990FFC356291794EEEAC2D2594"
   },
   "evmTxs": {
     "registryDeployed": "0xbf1300a98ae5bc63b58ac562b58a177da867bc68f8082185f0c636a6bf579c40",
