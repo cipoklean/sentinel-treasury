@@ -34,6 +34,13 @@ export const EXPLORER = "https://explore.qore.network";
 const REST = process.env.QORE_REST_URL?.trim() || "https://api-testnet.qore.host";
 // eth_getLogs on qorechain-diana rejects ranges above ~10k blocks.
 const LOG_CHUNK = 8_000n;
+const envInt = (name: string, fallback: number) => {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+};
+const SCAN_CHUNKS = envInt("SENTINEL_SCAN_CHUNKS", 12);
+const SCAN_CONCURRENCY = envInt("SENTINEL_SCAN_CONCURRENCY", 4);
+const SCAN_BUDGET_MS = envInt("SENTINEL_SCAN_BUDGET_MS", 10_000);
 
 const chain = defineChain({
   id: 9800,
@@ -97,9 +104,12 @@ const INVOICE_STATUS = ["PENDING", "PAID", "REJECTED", "CANCELLED"] as const;
 // Payments that settled through a rail whose EVM logs are not exposed over
 // eth_getLogs (the abstract-account MsgExecute path) are cited by their
 // Cosmos tx hash from deployments.testnet.json.
-const RAIL_PROOFS: Record<string, { tx: string; rail: string }> = {
-  "4": { tx: deployments.proofTxs.aaExecutedPay_invoice4, rail: "abstract-account rail · x/abstractaccount MsgExecute" },
-};
+const RAIL_PROOFS: Record<string, { tx: string; rail: string }> = Object.fromEntries(
+  (deployments.aaRailPayments ?? []).map((p: { invoiceId: string; tx: string }) => [
+    String(p.invoiceId),
+    { tx: p.tx, rail: "abstract-account rail · x/abstractaccount MsgExecute" },
+  ]),
+);
 
 interface StoredReceipt {
   ts: string;
@@ -154,24 +164,50 @@ function seedFromSnapshot() {
   if (!existsSync(SNAPSHOT_FILE)) return;
   try {
     const s = JSON.parse(readFileSync(SNAPSHOT_FILE, "utf8"), bigRev);
-    cache.deployBlock ??= BigInt(s.deployBlock);
-    cache.scannedTo = BigInt(s.scannedTo);
+    if (
+      typeof s.vault !== "string" ||
+      typeof s.registry !== "string" ||
+      s.vault.toLowerCase() !== VAULT.toLowerCase() ||
+      s.registry.toLowerCase() !== REGISTRY.toLowerCase() ||
+      !Array.isArray(s.logs)
+    ) {
+      return;
+    }
+    const deployBlock = BigInt(s.deployBlock);
+    const scannedTo = BigInt(s.scannedTo);
+    cache.deployBlock ??= deployBlock;
+    cache.scannedTo = scannedTo;
     cache.logs.push(...s.logs);
     for (const [b, t] of Object.entries(s.blockTs ?? {})) cache.blockTs.set(BigInt(b), t as number);
+    for (const [evm, native] of Object.entries(s.nativeTx ?? {})) {
+      if (typeof native === "string") cache.nativeTx.set(evm.toLowerCase(), native);
+    }
+    for (const [hash, meta] of Object.entries(s.cosmosTx ?? {})) {
+      const m = meta as { height?: unknown; ts?: unknown };
+      if (typeof m.height === "number" && typeof m.ts === "number") cache.cosmosTx.set(hash, { height: m.height, ts: m.ts });
+    }
   } catch {
-    // corrupt snapshot — scan from scratch
+    // corrupt or mismatched snapshot — scan from scratch
   }
 }
 
 export function writeSnapshot() {
   try {
+    const nativeTx: Record<string, string> = {};
+    for (const [evm, native] of cache.nativeTx) if (native != null) nativeTx[evm] = native;
+    const cosmosTx: Record<string, { height: number; ts: number }> = {};
+    for (const [hash, meta] of cache.cosmosTx) if (meta != null) cosmosTx[hash] = meta;
     writeFileSync(
       SNAPSHOT_FILE,
       JSON.stringify(
         {
+          vault: VAULT,
+          registry: REGISTRY,
           deployBlock: String(cache.deployBlock ?? 0n),
           scannedTo: String(cache.scannedTo),
           blockTs: Object.fromEntries([...cache.blockTs].map(([b, t]) => [b.toString(), t])),
+          nativeTx,
+          cosmosTx,
           logs: cache.logs,
         },
         bigSer,
@@ -249,16 +285,39 @@ function syncLogs(head: bigint) {
   return run;
 }
 
+async function fetchLogChunk(fromBlock: bigint, toBlock: bigint) {
+  const raw = await client.getLogs({ address: [VAULT, REGISTRY], fromBlock, toBlock });
+  const vault = parseEventLogs({ abi: VAULT_ABI, logs: raw.filter((l) => l.address.toLowerCase() === VAULT.toLowerCase()) });
+  const reg = parseEventLogs({ abi: REGISTRY_ABI, logs: raw.filter((l) => l.address.toLowerCase() === REGISTRY.toLowerCase()) });
+  return {
+    toBlock,
+    logs: [...vault.map((l) => ({ ...l, contract: "vault" })), ...reg.map((l) => ({ ...l, contract: "registry" }))],
+  };
+}
+
 async function scanLogs(head: bigint) {
-  await deployBlock();
   seedFromSnapshot();
-  for (let from = cache.scannedTo + 1n; from <= head; from += LOG_CHUNK) {
-    const to = from + LOG_CHUNK - 1n > head ? head : from + LOG_CHUNK - 1n;
-    const raw = await client.getLogs({ address: [VAULT, REGISTRY], fromBlock: from, toBlock: to });
-    const vault = parseEventLogs({ abi: VAULT_ABI, logs: raw.filter((l) => l.address.toLowerCase() === VAULT.toLowerCase()) });
-    const reg = parseEventLogs({ abi: REGISTRY_ABI, logs: raw.filter((l) => l.address.toLowerCase() === REGISTRY.toLowerCase()) });
-    cache.logs.push(...vault.map((l) => ({ ...l, contract: "vault" })), ...reg.map((l) => ({ ...l, contract: "registry" })));
-    cache.scannedTo = to;
+  await deployBlock();
+  const started = Date.now();
+  const ranges: { fromBlock: bigint; toBlock: bigint }[] = [];
+  for (let from = cache.scannedTo + 1n; from <= head && ranges.length < SCAN_CHUNKS; from += LOG_CHUNK) {
+    ranges.push({ fromBlock: from, toBlock: from + LOG_CHUNK - 1n > head ? head : from + LOG_CHUNK - 1n });
+  }
+
+  for (let i = 0; i < ranges.length; i += SCAN_CONCURRENCY) {
+    if (Date.now() - started >= SCAN_BUDGET_MS) break;
+    const batch = ranges.slice(i, i + SCAN_CONCURRENCY);
+    const settled = await Promise.allSettled(batch.map((r) => fetchLogChunk(r.fromBlock, r.toBlock)));
+    let failed = false;
+    for (const result of settled) {
+      if (result.status === "rejected") {
+        failed = true;
+        break;
+      }
+      cache.logs.push(...result.value.logs);
+      cache.scannedTo = result.value.toBlock;
+    }
+    if (failed) break;
   }
   cache.logs.sort((a, b) => Number(a.blockNumber - b.blockNumber) || a.logIndex - b.logIndex);
 }
@@ -586,6 +645,8 @@ export async function getState() {
     provenance: {
       fromBlock: Number(cache.deployBlock),
       toBlock: Number(cache.scannedTo),
+      complete: cache.scannedTo >= head,
+      lagBlocks: cache.scannedTo >= head ? 0 : Number(head - cache.scannedTo),
       logs: cache.logs.length,
       rpc: chain.rpcUrls.default.http[0],
       rest: REST,

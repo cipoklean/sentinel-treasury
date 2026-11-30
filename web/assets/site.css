@@ -160,6 +160,7 @@ code, .code { font-family: var(--mono); font-size: .88em; background: var(--pape
 .compare td:nth-child(3) { color: var(--ink); }
 .compare td:nth-child(3)::before { content: "→ "; color: var(--accent); font-family: var(--mono); }
 .compare thead th:nth-child(3) { color: var(--accent); }
+.limits td:nth-child(2) { color: var(--ink-2); }
 
 /* ---------- layers ---------- */
 .layers-grid { display: grid; grid-template-columns: 420px 1fr; gap: 56px; align-items: start; }
@@ -252,7 +253,7 @@ code, .code { font-family: var(--mono); font-size: .88em; background: var(--pape
 .evidence tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, var(--card)); }
 .evidence td:first-child { font-weight: 600; width: 24%; }
 .evidence td:nth-child(2) { color: var(--ink-2); }
-.evidence td:last-child { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.evidence td:last-child { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
 .txlink { text-decoration: none; border-bottom: 1px solid var(--rule-2); transition: border-color .2s, color .2s; }
 .txlink:hover { color: var(--accent); border-color: var(--accent); }
 .txlink::after { content: " ↗"; font-size: .9em; color: var(--muted); }

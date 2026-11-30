@@ -15,6 +15,7 @@ import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
 const deployments = JSON.parse(readFileSync(join(ROOT, "deployments.testnet.json"), "utf8"));
+const v1 = deployments.legacy ?? deployments;
 const REST = process.env.QORE_REST_URL?.trim() || "https://api-testnet.qore.host";
 const EVM_RPC = process.env.QORE_EVM_RPC?.trim() || "https://evm-testnet.qore.host";
 const LOG_CHUNK = 8_000n;
@@ -27,9 +28,9 @@ const chain = defineChain({
 });
 const client = createPublicClient({ chain, transport: http(undefined, { retryCount: 2, timeout: 15_000 }) });
 
-const VAULT = deployments.contracts.PolicyVault.address as Hex;
-const REGISTRY = deployments.contracts.InvoiceRegistry.address as Hex;
-const drillAgent = deployments.previousAgents?.[0] ?? deployments.agent;
+const VAULT = v1.contracts.PolicyVault.address as Hex;
+const REGISTRY = v1.contracts.InvoiceRegistry.address as Hex;
+const drillAgent = v1.previousAgents?.[0] ?? v1.agent;
 
 async function blockTime(blockNumber: bigint): Promise<number> {
   const block = await client.getBlock({ blockNumber });
@@ -64,7 +65,7 @@ async function main() {
   // known pre-drill floor rather than genesis.
   let searchFloor = 0n;
   try {
-    searchFloor = (await client.getTransactionReceipt({ hash: deployments.contracts.InvoiceRegistry.deployTx as Hex })).blockNumber;
+    searchFloor = (await client.getTransactionReceipt({ hash: v1.contracts.InvoiceRegistry.deployTx as Hex })).blockNumber;
   } catch {
     searchFloor = window.found ? window.openedHeight : 0n;
   }

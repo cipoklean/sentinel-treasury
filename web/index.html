@@ -138,21 +138,21 @@
             <h3>Scoped EVM window</h3>
             <p>The agent's EOA can only broadcast EVM transactions inside a window opened by a hybrid-signed native tx. The window names its allowed targets; anything else is rejected at broadcast, with no contract code involved. Its budget covers the key's own tx value and gas — payouts are the vault's business.</p>
             <div class="params"><span>allowed_targets = [vault, registry]</span><span>17,280 blocks</span><span>max 20 txs</span><span>4 QOR tx-value + gas budget</span></div>
-            <p class="ev">open tx · <a class="txlink" href="https://explore.qore.network/tx/A6293E8A882E295054A751E7E21C3A3475FFBA6C3FD2FDDEEF026D4D3753655F" target="_blank" rel="noopener">A6293E8A…655F</a></p>
+            <p class="ev">open tx · <a class="txlink" href="https://explore.qore.network/tx/5AD268175DFCC7B86FB8B6E9AD92F40DFB294C486AFCD11DAAA61A2B72917F5D" target="_blank" rel="noopener">5AD26817…7F5D</a></p>
           </article>
           <article class="layer reveal" data-layer="l1">
             <div class="layer-top"><span class="lvl">L1</span><span class="tag hot">x/abstractaccount</span></div>
             <h3>Abstract-account spending rules</h3>
             <p>The agent key is also linked as an authenticator on the operator's abstract account — calls authorized by it execute <b>as the operator</b>. The spending rule therefore lists calls down to the function selector: <code>pay</code> and <code>payWithMandate</code> only. A bare <code>allowed_evm_calls = [vault]</code> would trust every admin function.</p>
-            <div class="params"><span>rule sentinel-agent-evm</span><span>calls = vault/pay + payWithMandate</span><span>1 QOR / tx</span><span>5 QOR / day</span><span>expires in 7 days</span></div>
-            <p class="ev">link tx · <a class="txlink" href="https://explore.qore.network/tx/14FE8A997D24CB0AD43D5E8F7FADC5071D29DBE2317249C73EC88DDB5D777733" target="_blank" rel="noopener">14FE8A99…7733</a> · re-scoped <a class="txlink" href="https://explore.qore.network/tx/F1F3F4A3B15AE4917EE5AE9792780D0183B62CCBE856A4F2A8F7C4A11EF6E9AA" target="_blank" rel="noopener">F1F3F4A3…E9AA</a></p>
+            <div class="params"><span>rule sentinel-agent-evm</span><span>calls = vault/pay + payWithMandate</span><span>1 QOR / tx</span><span>5 QOR / day</span><span>expires 7 Dec 2026</span></div>
+            <p class="ev">link tx · <a class="txlink" href="https://explore.qore.network/tx/CDD65556EBEC8F2CB1EC28465A39425025C7A0D94A19A1210A380AB1CA2CCE6F" target="_blank" rel="noopener">CDD65556…CE6F</a> · selector-scoped from the first link</p>
           </article>
           <article class="layer reveal" data-layer="l2">
             <div class="layer-top"><span class="lvl">L2</span><span class="tag hot">solidity + PQC precompiles</span></div>
             <h3>PolicyVault</h3>
             <p>Holds the treasury and re-checks every payment no matter what the agent decided: pause, vendor allowlist, per-tx cap, UTC-day cap. This is the layer that actually bounds payout amounts. Above the threshold it needs an operator ML-DSA-87 mandate verified by <code>pqcVerify</code> (0x0A01). Admin calls re-check <code>pqcKeyStatus</code> (0x0A02). Refusals are emitted on-chain.</p>
             <div class="params"><span>per-tx 5 QOR</span><span>daily 20 QOR</span><span>mandate &gt; 2 QOR</span><span>vendor allowlist</span><span>pause</span></div>
-            <p class="ev">contract · <a class="txlink" href="https://explore.qore.network/address/qor1rq3pknvq9d80excmgzvm4wfusqlv95wfw249kk" target="_blank" rel="noopener">qor1rq3p…49kk</a></p>
+            <p class="ev">contract · <a class="txlink" href="https://explore.qore.network/address/qor1gvyh024wnhsf3k3kc2tv3ck4epu0g4p66yt6zx" target="_blank" rel="noopener">qor1gvyh…t6zx</a></p>
           </article>
           <article class="layer reveal" data-layer="l3">
             <div class="layer-top"><span class="lvl">L3</span><span class="tag">services</span></div>
@@ -246,8 +246,8 @@
       <div class="sec-head reveal">
         <p class="sec-num"><b>05</b> / Q-Day drill</p>
         <div>
-          <h2>On 18 Nov the attacker gets the key. <em>Pick an attack</em></h2>
-          <p class="lede">For the Q-Day Drill the agent account is the target: the attack bot receives Sentinel's classical ECDSA key, the same position a quantum adversary would be in. Here is what it can try and where each attempt stops.</p>
+          <h2>The attacker holds the agent key. <em>Pick an attack</em></h2>
+          <p class="lede">For the Q-Day Drill (18 Nov) the attack bot received the v1 agent's classical ECDSA key — the position a quantum adversary would be in. Each attack below was re-run against the rebuilt v2 deployment; here is what stops it.</p>
         </div>
       </div>
 
@@ -257,9 +257,9 @@
       </div>
 
       <div class="drill-meta reveal">
-        <div><p class="k">Drill day</p><p class="countdown" id="countdown">18 Nov</p><p>The attack bot gets the agent's ECDSA private key.</p></div>
-        <div><p class="k">What it holds</p><p>The agent's ECDSA key: valid signatures, a funded EOA and the account-rail authenticator. The original scoped window had expired before drill day — see the <a href="https://github.com/cipoklean/sentinel-treasury/blob/main/docs/QDAY_DRILL.md" target="_blank" rel="noopener">honest evidence review</a>. It does not hold the PQ key, the operator account or the guardian.</p></div>
-        <div><p class="k">After the drill</p><p>Rotation path: <code style="background:var(--board-3);border-color:var(--board-line);color:var(--board-ink)">setAgent</code> → new scoped window → re-linked authenticator. The old key is not reused.</p></div>
+        <div><p class="k">Drill day</p><p class="countdown" id="countdown">18 Nov</p><p>The attack bot received the agent's ECDSA private key.</p></div>
+        <div><p class="k">What it holds</p><p>The agent's ECDSA key: valid signatures, a funded EOA and the account-rail authenticator. The v1 scoped window had expired before drill day — see the <a href="https://github.com/cipoklean/sentinel-treasury/blob/main/docs/QDAY_DRILL.md" target="_blank" rel="noopener">honest evidence review</a>. It does not hold the PQ key, the operator account or the guardian.</p></div>
+        <div><p class="k">After the drill</p><p>The v1 operator, agent and vendor keys were later lost, so v1 could not be rotated. Sentinel was rebuilt on 30 Nov with fresh keys and contracts; the drill-exposed key controls nothing in v2.</p></div>
       </div>
     </div>
   </section>
@@ -303,14 +303,17 @@
         </div>
       </div>
       <div class="premise reveal">
-        <table class="ptab">
+        <table class="compare limits">
           <thead><tr><th scope="col">Edge</th><th scope="col">Reality</th></tr></thead>
           <tbody>
             <tr><th scope="row">Daily cap</th><td>Fixed UTC-day bucket, not rolling — the cap can be spent twice across a midnight boundary.</td></tr>
             <tr><th scope="row">Registry settle</th><td><code>InvoiceRegistry.settle</code> is operator-callable directly; the vault never marks an invoice <code>Rejected</code>.</td></tr>
             <tr><th scope="row">decisionRef</th><td>Stored, not validated — the vault accepts any 32 bytes. <code>PaymentRefused</code> carries none.</td></tr>
             <tr><th scope="row">Invoice spam</th><td>Submission is permissionless; every refusal costs the window one of its 20 txs.</td></tr>
-            <tr><th scope="row">Drill liveness</th><td>The first scoped window expired on 14 Nov, before the 18 Nov drill. Sentinel therefore cannot claim a live window blocked drill-day attacks; the evidence review distinguishes pre-drill proofs from drill-day liveness.</td></tr>
+            <tr><th scope="row">Drill liveness</th><td>The v1 scoped window expired on 14 Nov, before the 18 Nov drill. Sentinel therefore cannot claim a live window blocked drill-day attacks; the evidence review distinguishes pre-drill proofs from drill-day liveness.</td></tr>
+            <tr><th scope="row">LLM review</th><td>Invoice 1 was vetoed over a misread timestamp; the prompt now carries the current time. A veto can only refuse, never approve.</td></tr>
+            <tr><th scope="row">Liveness</th><td>The agent window lasts 17,280 blocks (~7 h) and renews only while the guardian runs; the account-rail authenticator expires on 7 Dec 2026.</td></tr>
+            <tr><th scope="row">Legacy v1</th><td>The v1 keys were lost, so rotation was impossible and 1.25 QOR remains locked in the retired v1 vault.</td></tr>
             <tr><th scope="row">Operator key</th><td>Warm in the guardian process, not cold — guardian compromise = owner compromise.</td></tr>
             <tr><th scope="row">PQC tests</th><td><code>vm.etch</code> mocks verify control flow; ML-DSA-87 interop is proven by the live precompile txs.</td></tr>
           </tbody>

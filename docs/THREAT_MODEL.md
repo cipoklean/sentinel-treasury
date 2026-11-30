@@ -2,8 +2,9 @@
 
 This document states what Sentinel is designed to survive, what it is not
 designed to survive, and which layer is expected to stop each attack. It is
-written against the deployed `qorechain-diana` system recorded in
-`deployments.testnet.json`.
+written against the current v2 `qorechain-diana` deployment recorded at the
+top level of `deployments.testnet.json`. The legacy v1 deployment was retired
+after its keys were lost; see `docs/QDAY_DRILL.md`.
 
 ## Security claim
 
@@ -86,8 +87,10 @@ sign abstract-account authorization digests as the linked authenticator.
 payments or grief the window transaction budget. This is intentionally bounded;
 it is not equivalent to treasury drainage.
 
-**Response:** run the rotation runbook in `docs/ROTATION.md`; use the guardian
-kill switch if immediate shutdown is needed.
+**Response:** for a future v2 compromise, run the rotation runbook in
+`docs/ROTATION.md`; use the guardian kill switch if immediate shutdown is
+needed. For v1, rotation was impossible after the operator key was lost, so the
+system was rebuilt as v2.
 
 ### 2. Manipulated or malicious LLM output
 

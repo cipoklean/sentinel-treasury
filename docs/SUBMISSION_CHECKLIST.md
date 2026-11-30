@@ -12,39 +12,41 @@ Use UTC, not local time, for the deadline.
 | --- | --- | --- |
 | Public repository | `github.com/cipoklean/sentinel-treasury` | keep public through judging |
 | License | Apache-2.0 `LICENSE` + `NOTICE` | none |
-| README | present; evidence-oriented | update status after rotation/demo |
+| README | present; evidence-oriented | v2 rebuild evidence is current; keep status accurate |
 | Featured image | `web/assets/og.png` | upload/select on hackathon page if not already set |
-| Testnet addresses | `deployments.testnet.json`, README, live site | update project page after rotation |
+| Testnet addresses | `deployments.testnet.json`, README, live site | use the v2 addresses on the project page |
 | Video, max 3 minutes | script in `docs/VIDEO_SCRIPT.md` | record/upload/link |
-| Live demo / dashboard | `https://sentinel-liart-kappa.vercel.app` | redeploy after rotation/evidence updates |
-| QoreChain usage evidence | `deployments.testnet.json` | refresh with post-rotation transactions |
+| Live demo / dashboard | `https://sentinel-liart-kappa.vercel.app` | redeploy the v2 evidence updates |
+| QoreChain usage evidence | `deployments.testnet.json` | current v2 transactions are recorded |
 
 ## Critical path before submission
 
-1. **Rotate the agent key**
-   - Follow `docs/ROTATION.md`.
-   - Do not merely renew the old drill key's window.
+1. **Post-drill rebuild completed**
+   - v1 rotation was impossible because the v1 operator credentials could not be located.
+   - v2 was deployed on 30 Nov with fresh operator, agent, vendor and contracts.
+   - `docs/ROTATION.md` is retained for future v2 rotations.
 
-2. **Restore live operation**
-   - Copy credentials into `.env.agent` and `.env.agent.hot` correctly.
-   - Run `pnpm guardian` and `pnpm agent`.
+2. **Restore and preserve live operation**
+   - Keep `.env.agent` and `.env.agent.hot` correct and local.
+   - Run `pnpm guardian` and `pnpm agent` for live demos.
 
-3. **Produce fresh post-rotation evidence**
-   - one ordinary small payment;
-   - one over-cap refusal;
-   - one mandate-required refusal followed by a successful `payWithMandate`;
-   - export receipts and snapshot.
+3. **Fresh v2 evidence produced**
+   - ordinary payment: invoice 2, `684F8F65…`;
+   - over-cap refusal: invoice 3, `E3B975C6…`;
+   - mandate refusal followed by `payWithMandate`: invoice 4, `9930437E…` / `6404F3E1…`;
+   - account-rail payment: invoice 5, `773AFAFA…`;
+   - receipts and snapshot exported.
 
-4. **Update evidence**
-   - `deployments.testnet.json` should contain rotation hashes;
-   - `docs/QDAY_DRILL.md` should replace pending entries with real hashes;
-   - README evidence table should link the fresh post-rotation proof;
-   - dashboard snapshot/receipts should be current.
+4. **Evidence updated**
+   - `deployments.testnet.json` contains the v2 proof hashes;
+   - `docs/QDAY_DRILL.md` replaces pending rotation entries with the rebuild evidence;
+   - the README evidence table links the v2 proofs;
+   - dashboard snapshot/receipts are current.
 
 5. **Record the video**
    - Follow `docs/VIDEO_SCRIPT.md`.
    - Keep it under three minutes.
-   - Show the live post-rotation sequence rather than only static diagrams.
+   - Show the live v2 rebuild sequence rather than only static diagrams.
 
 6. **Update the hackathon project page**
    - upload/link the video;
@@ -60,7 +62,7 @@ Make the public copy match the implementation exactly:
 - Describe the LLM as **veto-only**, never as an approver.
 - Do not claim the original scoped window was live throughout drill day; it
   expired before 18 November. The accurate claim is that the enforcement
-  mechanisms were proven in real transactions and that post-drill rotation is
+  mechanisms were proven in real transactions and that post-drill key replacement is
   part of the security lifecycle.
 - Emphasize the actual differentiator: **two independent protocol-level rails
   plus in-contract ML-DSA-87 mandate verification plus a chain-rebuilt evidence
@@ -81,24 +83,24 @@ Suggested concise description:
 
 ### Works as described — 25%
 
-- [ ] fresh payment visible on chain and dashboard
-- [ ] fresh refusal visible on chain and dashboard
-- [ ] fresh mandate payment visible on chain and dashboard
+- [x] fresh payment visible on chain and dashboard (invoice 2, `684F8F65…`)
+- [x] fresh refusal visible on chain and dashboard (invoice 3, `E3B975C6…`)
+- [x] fresh mandate payment visible on chain and dashboard (invoice 4, `6404F3E1…`)
 - [ ] live API/dashboard loads without errors
 - [ ] README quickstart matches real commands
 
 ### QoreChain technology usage — 25%
 
-- [ ] scoped EVM window evidence current
-- [ ] abstract-account authenticator evidence current
-- [ ] selector-scoped spending rule evidence current
-- [ ] hybrid ML-DSA-87 registration evidence current
-- [ ] `pqcVerify` / `pqcKeyStatus` usage clear in contract and live evidence
+- [x] scoped EVM window evidence current (`5AD26817…`)
+- [x] abstract-account authenticator evidence current (`CDD65556…`)
+- [x] selector-scoped spending rule evidence current (`CDD65556…`, selector-scoped from first link)
+- [x] hybrid ML-DSA-87 registration evidence current (operator `2E295556…`, agent `DCA1B25B…`, vendor `1B2C0DB6…`)
+- [x] `pqcVerify` / `pqcKeyStatus` usage clear in contract and live evidence (`6404F3E1…`)
 
 ### Post-quantum correctness/security — 20%
 
 - [ ] custody split explained accurately
-- [ ] old drill key rotated and revoked
+- [x] drill-exposed v1 key controls nothing in v2 (rotation impossible after v1 key loss; documented)
 - [ ] mandate message domain separation explained
 - [ ] limits of test coverage disclosed
 - [ ] drill evidence is honest, including missing drill-day liveness
@@ -134,7 +136,7 @@ After 1 December:
 These cannot be completed from the repository alone:
 
 - fill real `.env`, `.env.agent`, `.env.vendor` and `.env.agent.hot` files;
-- execute key rotation and broadcast transactions;
+- execute any future v2 key rotation and broadcast transactions;
 - restart guardian and agent with real credentials;
 - record/upload the video;
 - edit hackathon project-page fields;

@@ -25,3 +25,5 @@ broadcast/**/dry-run/
 .DS_Store
 Thumbs.db
 .vercel
+
+.taste-skill/

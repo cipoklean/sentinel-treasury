@@ -1,5 +1,9 @@
 # Post-Drill Agent Key Rotation
 
+> Applicability note: this runbook was not executed on the v1 deployment because
+> the v1 operator key could not be located after the drill; see
+> `docs/QDAY_DRILL.md`. It applies to future rotations of the current v2 agent.
+
 This runbook replaces the drill-exposed agent key with a fresh agent key and
 rebuilds the two protocol-level rails around it. It is written for
 `qorechain-diana` testnet operations.

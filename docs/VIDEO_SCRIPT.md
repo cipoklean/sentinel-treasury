@@ -82,11 +82,11 @@ authenticator, selector-scoped rule.
 
 **Narration:**
 
-> “This is the post-rotation state. The vault points at the fresh agent, the
-> old drill key is revoked, the new window is live only for the two contracts,
-> and the account rule is selector-scoped.”
+> “This is the v2 rebuild state. The vault points at the fresh agent, the
+> drill-exposed v1 key controls nothing here, the new window is live only for
+> the two contracts, and the account rule is selector-scoped.”
 
-Only say “old drill key is revoked” if the status output visibly shows it.
+Do not say the old drill key is revoked; it is retired because the v1 operator key was lost.
 
 ### 0:58–1:25 — Ordinary autonomous payment
 
@@ -187,7 +187,7 @@ End on the live dashboard.
 - [ ] It says “UTC-day cap”, not “rolling daily cap”.
 - [ ] It does not claim a drill-day live-window defense unless real evidence is
       shown.
-- [ ] It shows a fresh post-rotation payment.
+- [ ] It shows a fresh v2 payment.
 - [ ] It shows a fresh refusal.
 - [ ] It shows the mandate-required → ML-DSA-87 mandate → paid arc.
 - [ ] The repo link, live site and contract addresses in the final frame match

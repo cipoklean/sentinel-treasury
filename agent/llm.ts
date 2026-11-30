@@ -39,6 +39,7 @@ Invoice:
 - amount: ${formatEther(inv.amount)} QOR
 - ref: ${inv.ref}
 - submitted: ${new Date(Number(inv.createdAt) * 1000).toISOString()}
+- current time: ${new Date().toISOString()}
 
 Policy: per-tx cap ${formatEther(s.perTxCap)} QOR, daily cap ${formatEther(s.dailyCap)} QOR,
 mandate threshold ${formatEther(s.mandateThreshold)} QOR, spent today ${formatEther(s.spentToday)} QOR.

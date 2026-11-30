@@ -138,7 +138,11 @@ async function link() {
   };
   // MsgUpdateSpendingRules replaces the account-wide rule set wholesale, so
   // keep unrelated rules instead of silently dropping them.
-  const preservedRules = (await fetchSpendingRules({ rest: REST, address: operator.cosmos })).rules
+  const existingRules = await fetchSpendingRules({ rest: REST, address: operator.cosmos }).catch((err: unknown) => {
+    if (err instanceof Error && err.message.includes("HTTP 404")) return { rules: [] };
+    throw err;
+  });
+  const preservedRules = existingRules.rules
     .filter((rule) => rule.id !== agentRule.id)
     .map(ruleInput);
 

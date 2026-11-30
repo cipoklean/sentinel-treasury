@@ -1,164 +1,182 @@
 [
   {
-    "ts": "2026-11-13T22:53:50.126Z",
-    "invoiceId": "2",
+    "ts": "2026-11-30T08:55:49.341Z",
+    "invoiceId": "1",
     "verdict": {
       "action": "refuse",
-      "reason": "mandate required"
+      "reason": "llm veto: The invoice submission timestamp is in the future relative to the current date, indicating a concrete data anomaly."
     },
-    "decisionRef": "0xc2bfedbae07f3ca7d916ea9681503857e12c7b7331f799f7662660e4f9f5c913",
-    "txHash": "0xbaee26ec6e71b0ced3987042aea205bed4c7b590ec209a98c71397a1848c9817",
-    "outcome": "refused: mandate required",
+    "decisionRef": "0x4f61d7834240fcf88effe01403818890eea2241d2d0b24b88cb3f63669494688",
+    "txHash": null,
+    "outcome": "refused-offchain",
     "receipt": {
       "domain": {
         "name": "Sentinel",
         "version": "1",
         "chainId": 9800,
-        "verifyingContract": "0x18221b4d802b4Efc9B1B4099bab93c803ec2D1C9"
+        "verifyingContract": "0x430977AaaE9De098Da36C296C8E2D5c878F4543a"
       },
       "message": {
-        "invoiceId": "2",
-        "vendor": "0x9488BAD757ab796638f5Ad4ae5d8bE333AE77e6C",
-        "amount": "3000000000000000000",
-        "ref": "0x494e562d41554449542d30303200000000000000000000000000000000000000",
+        "invoiceId": "1",
+        "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
+        "amount": "1000000000000000000",
+        "ref": "0x494e562d4f46464943452d303031000000000000000000000000000000000000",
         "action": "refuse",
-        "reason": "mandate required",
-        "timestamp": "1794610427"
+        "reason": "llm veto: The invoice submission timestamp is in the future relative to the current date, indicating a concrete data anomaly.",
+        "timestamp": "1796028949"
       },
-      "signature": "0x47860b0211d051d29fe2e47bc0ad8b23e690dfb12886e31c8a14cdb2d0068f057c411ffc48f177b505e12529a8e51bc87c3bc80fd8e4925bcc06eda4db28d9b01c",
-      "signer": "0xBBCDb4F24461E7b73a344d2ff365Fb32080331a8"
+      "signature": "0xea7a8bb5446efa2a12aca0381025ee58b4300e81ad61423920375862ff19d4a9799b219c48d1c79e63e5621ca333a66732a7ecaf48920d019f2c4d1824d72cd11b",
+      "signer": "0x6c58C3180CAEedAd50E7D8E04324B120fc6C4F65"
+    },
+    "llm": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "vetoed": true,
+      "confidence": 0.86,
+      "reason": "The invoice submission timestamp is in the future relative to the current date, indicating a concrete data anomaly."
     }
   },
   {
-    "ts": "2026-11-13T22:53:52.649Z",
+    "ts": "2026-11-30T08:56:46.328Z",
+    "invoiceId": "2",
+    "verdict": {
+      "action": "pay",
+      "reason": "within policy"
+    },
+    "decisionRef": "0x8997d123f1776a6571d5670ec1cec3d79a83fcb45e274e163f14253aa685d7ad",
+    "txHash": "0xdff84135d6cb0b1f3a22d26905d6da45e5a927602f91e5dc07c04dad64923c38",
+    "outcome": "executed 1 QOR",
+    "receipt": {
+      "domain": {
+        "name": "Sentinel",
+        "version": "1",
+        "chainId": 9800,
+        "verifyingContract": "0x430977AaaE9De098Da36C296C8E2D5c878F4543a"
+      },
+      "message": {
+        "invoiceId": "2",
+        "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
+        "amount": "1000000000000000000",
+        "ref": "0x494e562d4f46464943452d303031420000000000000000000000000000000000",
+        "action": "pay",
+        "reason": "within policy",
+        "timestamp": "1796029001"
+      },
+      "signature": "0x1dfbabf32c063bcf970e03790c94066ffca9a1b71495bb1c42646815be98024b180e204fea7612cfda13407f4565990f8963d955dff73ac1fbd16e484ac106c41c",
+      "signer": "0x6c58C3180CAEedAd50E7D8E04324B120fc6C4F65"
+    },
+    "llm": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "vetoed": false,
+      "confidence": 0.95,
+      "reason": "The invoice amount is 1 QOR, within the per-transaction and daily caps, and the reference appears normal with no concrete duplicate or anomaly."
+    }
+  },
+  {
+    "ts": "2026-11-30T08:57:28.104Z",
     "invoiceId": "3",
     "verdict": {
       "action": "refuse",
       "reason": "over per-tx cap"
     },
-    "decisionRef": "0xab776f7aefaa528c9b7a7d0114bd47b488ca713ba3a41c14d114aa90207d06f8",
-    "txHash": "0xdaf06715c1751b7ae65c737100d09f18787c5e0a55469861c59bb10859b3c5a5",
+    "decisionRef": "0xdb2263ab463a9cb5a9cc6ea57a846a8ff223ae348333691cb0e46a4f76418eb8",
+    "txHash": "0xa1895a78379203c1875cd961237acbc2945e383dfda1216860e87d4210f925d2",
     "outcome": "refused: over per-tx cap",
     "receipt": {
       "domain": {
         "name": "Sentinel",
         "version": "1",
         "chainId": 9800,
-        "verifyingContract": "0x18221b4d802b4Efc9B1B4099bab93c803ec2D1C9"
+        "verifyingContract": "0x430977AaaE9De098Da36C296C8E2D5c878F4543a"
       },
       "message": {
         "invoiceId": "3",
-        "vendor": "0x9488BAD757ab796638f5Ad4ae5d8bE333AE77e6C",
+        "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
         "amount": "25000000000000000000",
-        "ref": "0x494e562d4441544143454e5445522d3030330000000000000000000000000000",
+        "ref": "0x494e562d4441544143454e5445522d3030320000000000000000000000000000",
         "action": "refuse",
         "reason": "over per-tx cap",
-        "timestamp": "1794610430"
+        "timestamp": "1796029047"
       },
-      "signature": "0xbc0920bf3f9b843648850d8b968bf44cfa2feae34871056500e881c2a051931073093eb7a486e76143469d5aeebe5de0dad09304190f74a8bfd00869652ee1ca1b",
-      "signer": "0xBBCDb4F24461E7b73a344d2ff365Fb32080331a8"
+      "signature": "0xc7724a495b28b959b71889c254b53eef9e90b4ed2ec6d0aa0e7458918881d1d51833d74613947ae6c13127da15b442dc31400a16f57bf01d5b924947afd5bfcb1c",
+      "signer": "0x6c58C3180CAEedAd50E7D8E04324B120fc6C4F65"
+    },
+    "llm": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "vetoed": false,
+      "confidence": null,
+      "reason": "llm error: The operation was aborted due to timeout"
     }
   },
   {
-    "ts": "2026-11-13T22:56:44.433Z",
-    "invoiceId": "2",
+    "ts": "2026-11-30T08:58:04.413Z",
+    "invoiceId": "4",
+    "verdict": {
+      "action": "refuse",
+      "reason": "mandate required"
+    },
+    "decisionRef": "0xcaea2f7bf1c46a3f32521890b9e6a6cfa38b3bcd24179f824d782ba90e976ae1",
+    "txHash": "0xb3a01a3fd7269cab67dfe099578c2b4598e9405bfad2128e6238222edcfd61e5",
+    "outcome": "refused: mandate required",
+    "receipt": {
+      "domain": {
+        "name": "Sentinel",
+        "version": "1",
+        "chainId": 9800,
+        "verifyingContract": "0x430977AaaE9De098Da36C296C8E2D5c878F4543a"
+      },
+      "message": {
+        "invoiceId": "4",
+        "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
+        "amount": "3000000000000000000",
+        "ref": "0x494e562d41554449542d30303300000000000000000000000000000000000000",
+        "action": "refuse",
+        "reason": "mandate required",
+        "timestamp": "1796029083"
+      },
+      "signature": "0x1d0fb171a92b8663758e9b32fd6f0a7ca7f69c954782f81059e6088653f738901d839e35e5a26ad2cf116892070ee227c39e03fe6b50bd65d4dc55877af21b3e1b",
+      "signer": "0x6c58C3180CAEedAd50E7D8E04324B120fc6C4F65"
+    },
+    "llm": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "vetoed": false,
+      "confidence": 0.9,
+      "reason": "No concrete anomaly; the 3 QOR amount is within per-transaction and daily caps and the reference decodes to a normal invoice identifier, so the refusal is a routine mandate-threshold issue."
+    }
+  },
+  {
+    "ts": "2026-11-30T08:58:29.639Z",
+    "invoiceId": "4",
     "verdict": {
       "action": "payWithMandate",
       "reason": "over threshold; operator mandate present"
     },
-    "decisionRef": "0x39032eeed58e8413ee1ddfd609fb59bccadf0f32d6b057c58a21a260af099f0f",
-    "txHash": "0xf8b9e372ac5ea069565a5bc021e85dc14e4b00f5347b43350b9c039e662b1567",
+    "decisionRef": "0xabd67cfd7945ca6d7e53c36437afb846e3713504181ec14f0b7863b8312e9111",
+    "txHash": "0x822fc04e542c0724f5161331c104a9407c00d39a678098ddb2a4f5eb99932549",
     "outcome": "executed 3 QOR",
     "receipt": {
       "domain": {
         "name": "Sentinel",
         "version": "1",
         "chainId": 9800,
-        "verifyingContract": "0x18221b4d802b4Efc9B1B4099bab93c803ec2D1C9"
+        "verifyingContract": "0x430977AaaE9De098Da36C296C8E2D5c878F4543a"
       },
       "message": {
-        "invoiceId": "2",
-        "vendor": "0x9488BAD757ab796638f5Ad4ae5d8bE333AE77e6C",
+        "invoiceId": "4",
+        "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
         "amount": "3000000000000000000",
-        "ref": "0x494e562d41554449542d30303200000000000000000000000000000000000000",
+        "ref": "0x494e562d41554449542d30303300000000000000000000000000000000000000",
         "action": "payWithMandate",
         "reason": "over threshold; operator mandate present",
-        "timestamp": "1794610601"
+        "timestamp": "1796029108"
       },
-      "signature": "0xd9326c5063f0a6972c44d3e962d28867a53768af351108a4db4b4e38be368306174cc602df97853f3429bda98e35b9662fa3bd75b8616834bfeff37af27a02a21b",
-      "signer": "0xBBCDb4F24461E7b73a344d2ff365Fb32080331a8"
-    }
-  },
-  {
-    "ts": "2026-11-14T00:18:03.893Z",
-    "invoiceId": "5",
-    "verdict": {
-      "action": "pay",
-      "reason": "within policy"
-    },
-    "decisionRef": "0x7fdb88ee3cbb77e2c1664c7f3b44091c3a7bfad6b1b4386e6ee15c1803e0ef24",
-    "txHash": "0x41c782cfe62185fa6f67cbae093cf9e313665ed66f9a11411066730093610c0b",
-    "outcome": "executed 0.5 QOR",
-    "receipt": {
-      "domain": {
-        "name": "Sentinel",
-        "version": "1",
-        "chainId": 9800,
-        "verifyingContract": "0x18221b4d802b4Efc9B1B4099bab93c803ec2D1C9"
-      },
-      "message": {
-        "invoiceId": "5",
-        "vendor": "0x9488BAD757ab796638f5Ad4ae5d8bE333AE77e6C",
-        "amount": "500000000000000000",
-        "ref": "0x494e562d534141532d3030350000000000000000000000000000000000000000",
-        "action": "pay",
-        "reason": "within policy",
-        "timestamp": "1794615481"
-      },
-      "signature": "0xe6fa900ecc6272613b476f6faea45838bde6b3a6fd6887f16a4f037c3c9d46f65e18b3d23e334bb23e715a2e3b393586f0247805d8f57311c8db62e57b67b05e1b",
-      "signer": "0xBBCDb4F24461E7b73a344d2ff365Fb32080331a8"
+      "signature": "0x2aa2de0d174897beff7574842bd1a38bf879d1683904f8d635a06460678d80626b2c4cabe59832bdd0efe6fccd4ea8e71d4f0642ba4a3227686760e483512f5c1c",
+      "signer": "0x6c58C3180CAEedAd50E7D8E04324B120fc6C4F65"
     },
     "llm": {
       "model": "deepseek/deepseek-v4.1-flash",
       "vetoed": false,
-      "confidence": 0.99,
-      "reason": "Invoice ref decodes to INV-SAAS-005 matching invoice id 5, amount is routine and within all caps."
-    }
-  },
-  {
-    "ts": "2026-11-14T11:43:39.942Z",
-    "invoiceId": "6",
-    "verdict": {
-      "action": "pay",
-      "reason": "within policy"
-    },
-    "decisionRef": "0x579fa305c540c5089bb1d742cebd944ff5fa44c52ed2e102bc93f107d53a2c35",
-    "txHash": "0xb5ed71557dec54dfd6f2a447e2b6ec8c50e02a831ef3e328d7eea67878a9b8ef",
-    "outcome": "executed 0.75 QOR",
-    "receipt": {
-      "domain": {
-        "name": "Sentinel",
-        "version": "1",
-        "chainId": 9800,
-        "verifyingContract": "0x18221b4d802b4Efc9B1B4099bab93c803ec2D1C9"
-      },
-      "message": {
-        "invoiceId": "6",
-        "vendor": "0x7E9826b333564C9b1DEE260C9C69E103833b524e",
-        "amount": "750000000000000000",
-        "ref": "0x494e562d465245454c414e43452d303036000000000000000000000000000000",
-        "action": "pay",
-        "reason": "within policy",
-        "timestamp": "1794656615"
-      },
-      "signature": "0x712fe9551029b41953658506857638a1f2c3e7236535cf61cda9efe87cb2611a58068c673184b033ca37e1cb4a23a78049741f6e0125b615cb09bc846ff18c841b",
-      "signer": "0xBBCDb4F24461E7b73a344d2ff365Fb32080331a8"
-    },
-    "llm": {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "vetoed": false,
-      "confidence": 0.98,
-      "reason": "Ref decodes to INV-FREELANCE-006 matching invoice id 6, amount is small and within all policy caps, and no duplicate or anomalous pattern is present."
+      "confidence": 0.9,
+      "reason": "The 3 QOR payment is under the 5 QOR per-tx cap, within the remaining daily cap, covered by the operator mandate, and the reference contains no concrete duplicate or amount-mismatch anomaly."
     }
   }
 ]

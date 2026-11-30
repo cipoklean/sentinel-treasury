@@ -8,7 +8,7 @@
   "functions": {
     "api/state.ts": {
       "maxDuration": 30,
-      "includeFiles": "{deployments.testnet.json,dashboard/receipts.json}"
+      "includeFiles": "{deployments.testnet.json,dashboard/receipts.json,dashboard/chain-snapshot.json}"
     }
   }
 }
