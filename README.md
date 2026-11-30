@@ -78,7 +78,7 @@ Every claim is a real transaction on `qorechain-diana`. Hashes also live in
 | Paid via the account rail | authenticator executes through the operator account inside the spending rule | `pay(5)` [`773AFAFA…`](https://explore.qore.network/tx/773AFAFA30F26B65F80A83F08ECE099B850573BA8FCB580AD24739BD251F5E5A) |
 | Out-of-selector refusal | agent-signed `withdraw(0x000000000000000000000000000000000000dEaD, 2 QOR)` via the operator account — protocol refused | [`C3749A16…`](https://explore.qore.network/tx/C3749A16D1C2E9994CA98C0631A82FD3E31BE3B6E67855E68DFF67D394FD93DC) |
 | Out-of-target refusal | `abstractaccount_execution_failed` outside `allowed_evm_calls` | [`52AC69B7…`](https://explore.qore.network/tx/52AC69B76502978902F223152FA7CCAF9BA9E922839517E7CEBD173A65E7CF36) |
-| Tx/value/duration limits | per-tx 1 QOR, daily 5 QOR, authenticator expires 2026-12-07, 17,280-block window (~7 h), 20 txs | rule + window above |
+| Tx/value/duration limits | per-tx 1 QOR, daily 5 QOR, 7-day authenticator (re-linked by the guardian 48 h before expiry, [`F08B3AB7…`](https://explore.qore.network/tx/F08B3AB79A359F87ED69725B4DAC1A24CB46FEA00E1B9B7DDEEF46E968DC4E7B)), 17,280-block window (~7 h), 20 txs | rule + window above |
 | Contract-level policy | `PolicyVault`: per-tx/UTC-day caps, allowlist, pause — the layer that bounds payouts | 25 QOR refused "over per-tx cap": [`E3B975C6…`](https://explore.qore.network/tx/E3B975C64FE807E3126824E759E90BAB745F50BA1805A0A4D8A043AB77FF94AE) |
 | Authenticated messaging | operator ML-DSA-87 mandate verified by `pqcVerify` in-contract | refused [`9930437E…`](https://explore.qore.network/tx/9930437ECF274BE80CBD8273F28EED00EA952AC61F9A54D44D19DD0AFF333122) → paid with mandate [`6404F3E1…`](https://explore.qore.network/tx/6404F3E1DC922433D0A7824CAD36085FC1DDB8BB42211FE992DB174D44E16584) |
 | PQ key registration | operator, agent and vendor, proof of possession | [`2E295556…`](https://explore.qore.network/tx/2E295556E3592EE0648D349765F57F4918CDC0DCFDFFBAE669ABF7F45595CDD5), [`DCA1B25B…`](https://explore.qore.network/tx/DCA1B25B810D755C13DB9318CEBCE0F2F9D2E059B4A8BC9D8A389261BC5E505B), [`1B2C0DB6…`](https://explore.qore.network/tx/1B2C0DB6F06B172CBB7015E6A75AA84531EB51A84040A64FB46F533D4DA8552F) |
@@ -160,10 +160,15 @@ Honest edges a reviewer should know:
 - **LLM review can be wrong.** Invoice 1 was vetoed because the model misread
   the invoice timestamp as being in the future (the prompt did not include the
   current time). The veto cost liveness only; no funds moved. The prompt now
-  includes the current time. A veto can only refuse a payment, never approve one.
-- **Liveness.** The agent window lasts 17,280 blocks (~7 h) and is renewed
-  only while the guardian runs. The account-rail authenticator expires
-  2026-12-07 and then needs re-linking by the operator.
+  includes the current time; after the fix a 0.25 QOR vendor invoice was
+  reviewed, approved and paid
+  ([`1B4FDF84…`](https://explore.qore.network/tx/1B4FDF84A2F77247D02C17B2FAA18D47D97F4A83FF0F64AA005D9630B34DF681)).
+  A veto can only refuse a payment, never approve one.
+- **Liveness.** The guardian and agent run as systemd user services
+  (`Restart=always`, linger on). The guardian renews the agent window when
+  fewer than 2,000 of its 17,280 blocks (~7 h) remain and re-links the 7-day
+  account authenticator 48 h before it expires. If the host or the guardian
+  stops, the window lapses within ~7 h and the authenticator within 7 days.
 - **Drill liveness.** The v1 window expired before the 18 Nov drill, so no
   live drill-day window defense is claimed.
 - **Legacy v1 funds.** 1.25 QOR remains locked in the v1 vault because the v1
@@ -177,7 +182,8 @@ Honest edges a reviewer should know:
 src/              PolicyVault.sol · InvoiceRegistry.sol · interfaces/IQorePQC.sol
 test/             16 Foundry tests incl. vm.etch PQC precompile mocks
 agent/            the autonomous agent (decision engine, EIP-712 receipts)
-guardian/         window renewal, ML-DSA mandate issuance, kill switch
+guardian/         window renewal, ML-DSA mandate issuance, authenticator
+                  re-link, kill switch
 scripts/          window.ts (register/status/open), aa.ts (AA rail), send.ts,
                   ops.ts (generic env-keyed contract ops), rotate-agent.ts,
                   drill-evidence.ts, snapshot.ts
@@ -202,7 +208,7 @@ pnpm window:agent status
 pnpm agent                       # the loop: scan → decide → receipt → pay
 
 # guardian                      (needs both .env and .env.agent)
-pnpm guardian                    # renews window, issues mandates, kill switch
+pnpm guardian                    # renews window, issues mandates, re-links authenticator, kill switch
 
 # post-drill rotation           (needs .env + .env.agent + .env.agent.next)
 pnpm rotate-agent plan
@@ -252,7 +258,7 @@ in-memory EVM lacks QoreChain's native precompiles. Deploy with
 - [x] LLM veto layer + live dashboard
 - [x] dashboard serves v2 from a seeded snapshot
 - [x] drill evidence review, threat model and future-rotation runbook documented
-- [ ] guardian kept live through judging / authenticator re-link after 7 Dec
+- [x] guardian + agent run as systemd user services; authenticator re-link automated
 - [ ] QCAI hardening
 - [ ] video
 

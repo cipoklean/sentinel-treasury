@@ -178,5 +178,41 @@
       "confidence": 0.9,
       "reason": "The 3 QOR payment is under the 5 QOR per-tx cap, within the remaining daily cap, covered by the operator mandate, and the reference contains no concrete duplicate or amount-mismatch anomaly."
     }
+  },
+  {
+    "ts": "2026-11-30T12:26:34.812Z",
+    "invoiceId": "6",
+    "verdict": {
+      "action": "pay",
+      "reason": "within policy"
+    },
+    "decisionRef": "0x0c816870c23357ded5b809a8f5d68673f7b0ae340fcc114f96a77c861f34008d",
+    "txHash": "0xb18295aece625a7b0855902b5de59a953841ef319ae10a5ef678480528708d84",
+    "outcome": "executed 0.25 QOR",
+    "receipt": {
+      "domain": {
+        "name": "Sentinel",
+        "version": "1",
+        "chainId": 9800,
+        "verifyingContract": "0x430977AaaE9De098Da36C296C8E2D5c878F4543a"
+      },
+      "message": {
+        "invoiceId": "6",
+        "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
+        "amount": "250000000000000000",
+        "ref": "0x494e562d4c4c4d4649582d303036000000000000000000000000000000000000",
+        "action": "pay",
+        "reason": "within policy",
+        "timestamp": "1796041593"
+      },
+      "signature": "0xb645de9d9856dc8d7cf335cc445e27da6690465d2a7a550b7b3777d1421291fd67eb1f24615f1daeceddf89f694681d11317416abbdeeab6d87f11d8426f0c751c",
+      "signer": "0x6c58C3180CAEedAd50E7D8E04324B120fc6C4F65"
+    },
+    "llm": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "vetoed": false,
+      "confidence": 0.99,
+      "reason": "The payment is within all policy caps and the ref appears consistent with invoice id 6, with no concrete anomaly detected."
+    }
   }
 ]

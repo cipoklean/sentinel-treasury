@@ -32,7 +32,7 @@ const EVIDENCE = [
   ["Paid via abstract account", "Agent authenticator executes <code>pay(5)</code> through the operator's account.", tx(T.aaPay, "ok", "paid")],
   ["Out-of-selector refusal", "Agent-signed <code>withdraw(0x…dEaD, 2 QOR)</code> through the operator account — protocol refused.", tx(T.aaRefusedWithdraw, "no", "refused")],
   ["Out-of-target refusal", "<code>abstractaccount_execution_failed</code> outside <code>allowed_evm_calls</code>.", tx(T.aaRefused, "no", "refused")],
-  ["Tx/value/duration limits", "1 QOR per tx, 5 QOR per day, authenticator expires 2026-12-07; window 17,280 blocks (~7 h), 20 txs.", `<span class="outcome chain">rule + window</span><span class="muted">limits enforced by consensus</span>`],
+  ["Tx/value/duration limits", "1 QOR per tx, 5 QOR per day, 7-day authenticator re-linked by the guardian; window 17,280 blocks (~7 h), 20 txs.", `<span class="outcome chain">rule + window</span><span class="muted">limits enforced by consensus</span>`],
   ["Contract-level policy", "PolicyVault per-tx cap: 25 QOR invoice vs 5 QOR cap.", tx(T.overCap, "no", "refused")],
   ["Authenticated messaging", "Refused without mandate, then paid with an operator ML-DSA-87 mandate verified by <code>pqcVerify</code>.", `${tx(T.noMandate, "no", "refused")}<br/>${tx(T.withMandate, "ok", "paid")}`],
   ["PQ key registration", "Operator, agent and vendor each register ML-DSA-87 keys with proof of possession.", `${tx(T.operatorPqc, "chain", "operator")}<br/>${tx(T.agentPqc, "chain", "agent")}<br/>${tx(T.vendorPqc, "chain", "vendor")}`],

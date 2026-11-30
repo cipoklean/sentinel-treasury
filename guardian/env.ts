@@ -28,6 +28,8 @@ export function accountFromEnv(path: string): UnifiedAccount {
 const root = join(import.meta.dirname, "..");
 export const operatorAccount = () => accountFromEnv(join(root, ".env"));
 export const agentAccount = () => accountFromEnv(join(root, ".env.agent"));
+/** The agent's classical key: the possession proof for authenticator re-links. */
+export const agentPrivateKey = () => parseEnv(join(root, ".env.agent")).PRIVATE_KEY.trim() as `0x${string}`;
 
 function envNumber(name: string, fallback: number): number {
   const value = process.env[name]?.trim();
@@ -47,4 +49,10 @@ export const RENEW_TXS = envBigInt("GUARDIAN_RENEW_TXS", "4");
 export const MANDATE_AUTO_MAX_WEI = envBigInt("GUARDIAN_MANDATE_AUTO_MAX_WEI", "4000000000000000000");
 export const MANDATE_TTL_SECS = envNumber("GUARDIAN_MANDATE_TTL_SECS", 3600);
 export const KILL_FILE = join(root, "logs", "KILL");
+/** Written after a completed kill; while it exists the guardian refuses to start. */
+export const KILLED_FILE = join(root, "logs", "KILLED");
+/** Exit status after a kill. The systemd unit lists it in RestartPreventExitStatus. */
+export const KILL_EXIT_CODE = 75;
+/** Re-link the agent's authenticator when less than this much validity remains. */
+export const AA_RELINK_SECS = envNumber("GUARDIAN_AA_RELINK_SECS", 172_800);
 export const MANDATES_DIR = join(root, "logs", "mandates");

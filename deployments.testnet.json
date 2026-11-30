@@ -74,7 +74,7 @@
       "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
       "submitTx": "0x24c615ac2335547299fb8f239d53b049becc2efb5a3af9131f1748793ca66b65",
       "submitNativeTx": "5B3EA099C4C8E2C2E5CA1BD61993261075D9D64A30E2A0D665DE1E0D3A355C51",
-      "outcome": "vetoed off chain by the LLM \u00b7 no chain payment attempt",
+      "outcome": "vetoed off chain by the LLM · no chain payment attempt",
       "llm": {
         "model": "deepseek/deepseek-v4.1-flash",
         "vetoed": true,
@@ -88,7 +88,7 @@
       "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
       "submitTx": "0x94f1115ae43ff932d9ba52c0d4aac2e373f199a8332bfe6876602285abad8f02",
       "submitNativeTx": "4B6ACD65F0D4A1D979C157BECC15471395C2C3B9A2FC7713D133AA2BE57B4594",
-      "outcome": "paid by agent \u00b7 EVM rail",
+      "outcome": "paid by agent · EVM rail",
       "outcomeTx": "0xdff84135d6cb0b1f3a22d26905d6da45e5a927602f91e5dc07c04dad64923c38",
       "outcomeNativeTx": "684F8F6575CA76FD63355B1F0AB7E1E20067AEE45FC3F9181D6EDC2BA53E5AC5",
       "llm": {
@@ -120,7 +120,7 @@
       "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
       "submitTx": "0xea7359f0e4a1ad3c935afcd1bcdf153ff8e1b3fc71cf86a48ae60dec5ba725f4",
       "submitNativeTx": "DDC1B527771B4DB0520A5A7A829BE64E6BB981B5F72933040BBB49D67C25EEF9",
-      "outcome": "refused: mandate required \u2192 paid with ML-DSA-87 mandate",
+      "outcome": "refused: mandate required → paid with ML-DSA-87 mandate",
       "refusalTx": "0xb3a01a3fd7269cab67dfe099578c2b4598e9405bfad2128e6238222edcfd61e5",
       "refusalNativeTx": "9930437ECF274BE80CBD8273F28EED00EA952AC61F9A54D44D19DD0AFF333122",
       "outcomeTx": "0x822fc04e542c0724f5161331c104a9407c00d39a678098ddb2a4f5eb99932549",
@@ -146,7 +146,23 @@
       "submitNativeTx": "796D15DE5A3952CE86F8737F9C47288E299B4161F80661819E0F9A005C24C3A4",
       "outcome": "paid via abstract-account rail",
       "outcomeNativeTx": "773AFAFA30F26B65F80A83F08ECE099B850573BA8FCB580AD24739BD251F5E5A",
-      "rail": "abstract-account rail \u00b7 x/abstractaccount MsgExecute"
+      "rail": "abstract-account rail · x/abstractaccount MsgExecute"
+    },
+    "6": {
+      "ref": "INV-LLMFIX-006",
+      "amountQor": 0.25,
+      "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
+      "submitTx": "0xabb541fa4683f31aa425d6f52701bca03e5fa90d23cb818218612f1fe43bbcdb",
+      "submitNativeTx": "D1A34200F885E9D365C547351F92255D0D683A3EEAAF1BEFCD13928C8C5EF818",
+      "outcome": "paid by agent · EVM rail · LLM approved after prompt fix",
+      "outcomeTx": "0xb18295aece625a7b0855902b5de59a953841ef319ae10a5ef678480528708d84",
+      "outcomeNativeTx": "1B4FDF84A2F77247D02C17B2FAA18D47D97F4A83FF0F64AA005D9630B34DF681",
+      "llm": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "vetoed": false,
+        "confidence": 0.99,
+        "reason": "The payment is within all policy caps and the ref appears consistent with invoice id 6, with no concrete anomaly detected."
+      }
     }
   },
   "proofTxs": {
@@ -178,7 +194,10 @@
     "aaRefusedCall_outsideAllowedEvmCalls": "52AC69B76502978902F223152FA7CCAF9BA9E922839517E7CEBD173A65E7CF36",
     "agentVetoedInvoice1_llmOffchain": "off-chain signed receipt only; LLM vetoed, so no chain payment attempt was submitted",
     "mandateIssuedInvoice4": "off-chain mandate file logs/mandates/mandate-4.json; expiry 1796032696 (2026-11-30T09:58:16Z); no chain issuance tx",
-    "agentOutOfScopeTransfer_chainRejected": "rejected at broadcast: window does not list 0x000000000000000000000000000000000000dEaD as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted [cosmossdk.io/errors@v1.0.2/errors.go:77]"
+    "agentOutOfScopeTransfer_chainRejected": "rejected at broadcast: window does not list 0x000000000000000000000000000000000000dEaD as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted [cosmossdk.io/errors@v1.0.2/errors.go:77]",
+    "aaAuthenticatorRelinked": "F08B3AB79A359F87ED69725B4DAC1A24CB46FEA00E1B9B7DDEEF46E968DC4E7B",
+    "vendorSubmittedInvoice6": "D1A34200F885E9D365C547351F92255D0D683A3EEAAF1BEFCD13928C8C5EF818",
+    "agentPaidInvoice6_llmApprovedAfterFix": "1B4FDF84A2F77247D02C17B2FAA18D47D97F4A83FF0F64AA005D9630B34DF681"
   },
   "evmTxs": {
     "registryDeployed": "0xbf1300a98ae5bc63b58ac562b58a177da867bc68f8082185f0c636a6bf579c40",
@@ -194,7 +213,9 @@
     "vendorSubmittedInvoice4": "0xea7359f0e4a1ad3c935afcd1bcdf153ff8e1b3fc71cf86a48ae60dec5ba725f4",
     "agentRefusedInvoice4_mandateRequired": "0xb3a01a3fd7269cab67dfe099578c2b4598e9405bfad2128e6238222edcfd61e5",
     "payWithMandate_pqcVerified_invoice4": "0x822fc04e542c0724f5161331c104a9407c00d39a678098ddb2a4f5eb99932549",
-    "vendorSubmittedInvoice5": "0xdf57c25e3f04459dc7a6b84ba803315aaf46897c85a5abb9722d34d7d283eb09"
+    "vendorSubmittedInvoice5": "0xdf57c25e3f04459dc7a6b84ba803315aaf46897c85a5abb9722d34d7d283eb09",
+    "vendorSubmittedInvoice6": "0xabb541fa4683f31aa425d6f52701bca03e5fa90d23cb818218612f1fe43bbcdb",
+    "agentPaidInvoice6_llmApprovedAfterFix": "0xb18295aece625a7b0855902b5de59a953841ef319ae10a5ef678480528708d84"
   },
   "aaRailPayments": [
     {
@@ -219,7 +240,11 @@
       ]
     },
     "expiryDays": 7,
-    "expiresAt": "2026-12-07T08:32:16.000Z"
+    "expiresAt": "2026-12-07T12:23:32.000Z",
+    "relinkTxs": [
+      "F08B3AB79A359F87ED69725B4DAC1A24CB46FEA00E1B9B7DDEEF46E968DC4E7B"
+    ],
+    "relinkPolicy": "guardian re-links the same key 48 h before expiry (GUARDIAN_AA_RELINK_SECS); same-key re-registration refreshes the 7-day expiry"
   },
   "previousAgents": [],
   "legacy": {
@@ -351,7 +376,7 @@
       "vendorSubmittedInvoice6": "0x7b3f7561c96c1822cea71b74fa9e2c33d8efb8e5859160ef8ec25417efb9293d",
       "agentPaidInvoice6_thirdPartyVendor": "0xb5ed71557dec54dfd6f2a447e2b6ec8c50e02a831ef3e328d7eea67878a9b8ef"
     },
-    "label": "v1 \u2014 drill-exposed deployment (keys lost)",
+    "label": "v1 — drill-exposed deployment (keys lost)",
     "status": "Frozen. The v1 operator, agent and vendor keys were lost after the 18 Nov 2026 Q-Day Drill, so the drill-exposed agent could not be rotated and the v1 vault can no longer be administered or withdrawn. Kept for the record; every hash below is still verifiable on chain.",
     "stateCheckedAt": "2026-11-30T11:32:01Z",
     "lockedVaultBalanceQor": "1.25",

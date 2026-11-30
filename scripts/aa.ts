@@ -2,7 +2,8 @@
  * aa.ts — x/abstractaccount operations for Sentinel.
  *
  *   npx tsx scripts/aa.ts status           authenticators + rules on the operator account
- *   npx tsx scripts/aa.ts link             link the agent key (evm perm + bounded rule)
+ *   npx tsx scripts/aa.ts link             link the agent key (evm perm + bounded rule);
+ *                                          rerun to refresh the 7-day expiry
  *   npx tsx scripts/aa.ts pay <id> <ref>   agent-authorized vault.pay() relayed by operator
  *
  * The authenticator signature IS the authorization: the agent's secp256k1 key
@@ -16,10 +17,8 @@ import {
   EthNativeSigner,
   getNetwork,
   unifiedAccountFromSeed,
-  authenticatorLinkMessage,
   evmAuthSignBytesV2,
   executeEvmMsg,
-  linkAuthenticatorMsgs,
   fetchAuthNonce,
   fetchAuthenticators,
   fetchSpendingRules,
@@ -28,9 +27,10 @@ import {
   type UnifiedAccount,
 } from "@qorechain/sdk";
 import { privateKeyToAccount } from "viem/accounts";
-import { hexToBytes, toHex, encodeFunctionData, parseAbi, toFunctionSelector } from "viem";
+import { hexToBytes, encodeFunctionData, parseAbi, type Hex } from "viem";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { AUTHENTICATOR_TTL_SECS, SELECTOR_SCOPED_CALLS, buildAgentLinkMsgs } from "./aa-link.js";
 
 const net = getNetwork("testnet");
 const REST = net.endpoints.rest;
@@ -41,13 +41,6 @@ const deployments = JSON.parse(
   readFileSync(join(import.meta.dirname, "..", "deployments.testnet.json"), "utf8"),
 );
 const VAULT = deployments.contracts.PolicyVault.address as `0x${string}`;
-
-// "0x<target>" alone = any function of the contract (it executes as the
-// operator). Scope to the two functions the agent ever needs.
-const SELECTOR_SCOPED_CALLS = [
-  `${VAULT}/${toFunctionSelector("pay(uint256,bytes32)")}`,
-  `${VAULT}/${toFunctionSelector("payWithMandate(uint256,bytes32,uint64,bytes)")}`,
-];
 
 function parseEnv(path: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -104,62 +97,16 @@ async function status() {
   console.log(JSON.stringify({ account: operator.cosmos, auths, rules }, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2));
 }
 
-function ruleInput(rule: any) {
-  return {
-    id: String(rule.id),
-    perTxLimit: String(rule.perTxLimit ?? rule.per_tx_limit ?? "0"),
-    dailyLimit: String(rule.dailyLimit ?? rule.daily_limit ?? "0"),
-    allowedDenoms: rule.allowedDenoms ?? rule.allowed_denoms ?? [],
-    enabled: Boolean(rule.enabled),
-    allowedEvmCalls: rule.allowedEvmCalls ?? rule.allowed_evm_calls ?? [],
-    denomLimits: rule.denomLimits ?? rule.denom_limits ?? [],
-  };
-}
-
 async function link() {
-  // Possession proof: the agent's EIP-191 personal_sign over the link message.
-  const linkMsg = authenticatorLinkMessage(net.chainId, operator.cosmos, "secp256k1", agentAddrBytes);
-  const proofHex = await agentEth.signMessage({ message: linkMsg });
-  const possessionProof = hexToBytes(proofHex);
-
-  const agentRule = {
-    id: "sentinel-agent-evm",
-    // Bounds the operator account's own outflow when this key authorizes it.
-    // The vault-internal caps are a separate contract layer.
-    perTxLimit: "1000000",
-    dailyLimit: "5000000",
-    allowedDenoms: [],
-    enabled: true,
-    // Selector-scoped: pay/payWithMandate only. A bare address would trust
-    // every function — including operator-only withdraw/setPolicy — since
-    // the call executes as the operator.
-    allowedEvmCalls: SELECTOR_SCOPED_CALLS,
-    denomLimits: [],
-  };
-  // MsgUpdateSpendingRules replaces the account-wide rule set wholesale, so
-  // keep unrelated rules instead of silently dropping them.
-  const existingRules = await fetchSpendingRules({ rest: REST, address: operator.cosmos }).catch((err: unknown) => {
-    if (err instanceof Error && err.message.includes("HTTP 404")) return { rules: [] };
-    throw err;
-  });
-  const preservedRules = existingRules.rules
-    .filter((rule) => rule.id !== agentRule.id)
-    .map(ruleInput);
-
-  const expiryUnix = Math.floor(Date.now() / 1000) + 7 * 86_400;
-  const msgs = linkAuthenticatorMsgs({
-    owner: operator.cosmos,
-    account: operator.cosmos,
-    chainId: net.chainId,
-    scheme: "secp256k1",
-    pubkey: agentAddrBytes,
-    permissions: ["evm"],
+  // Same-key re-registration refreshes the expiry, so this also re-links.
+  const expiryUnix = Math.floor(Date.now() / 1000) + AUTHENTICATOR_TTL_SECS;
+  const msgs = await buildAgentLinkMsgs({
+    operator,
+    agentPrivateKey: agentEnv.PRIVATE_KEY as Hex,
     expiryUnix,
-    label: "sentinel-agent",
-    possessionProof,
-    spendingRules: [agentRule, ...preservedRules],
+    rest: REST,
   });
-  console.log(`linking ${agentEth.address} -> ${operator.cosmos}`);
+  console.log(`linking ${agentEth.address} -> ${operator.cosmos} (expires ${new Date(expiryUnix * 1000).toISOString()})`);
   console.log(`linked: ${await broadcast(operator, msgs)}`);
 }
 

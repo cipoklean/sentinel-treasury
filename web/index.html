@@ -144,7 +144,7 @@
             <div class="layer-top"><span class="lvl">L1</span><span class="tag hot">x/abstractaccount</span></div>
             <h3>Abstract-account spending rules</h3>
             <p>The agent key is also linked as an authenticator on the operator's abstract account — calls authorized by it execute <b>as the operator</b>. The spending rule therefore lists calls down to the function selector: <code>pay</code> and <code>payWithMandate</code> only. A bare <code>allowed_evm_calls = [vault]</code> would trust every admin function.</p>
-            <div class="params"><span>rule sentinel-agent-evm</span><span>calls = vault/pay + payWithMandate</span><span>1 QOR / tx</span><span>5 QOR / day</span><span>expires 7 Dec 2026</span></div>
+            <div class="params"><span>rule sentinel-agent-evm</span><span>calls = vault/pay + payWithMandate</span><span>1 QOR / tx</span><span>5 QOR / day</span><span>7-day expiry · re-linked by guardian</span></div>
             <p class="ev">link tx · <a class="txlink" href="https://explore.qore.network/tx/CDD65556EBEC8F2CB1EC28465A39425025C7A0D94A19A1210A380AB1CA2CCE6F" target="_blank" rel="noopener">CDD65556…CE6F</a> · selector-scoped from the first link</p>
           </article>
           <article class="layer reveal" data-layer="l2">
@@ -312,7 +312,7 @@
             <tr><th scope="row">Invoice spam</th><td>Submission is permissionless; every refusal costs the window one of its 20 txs.</td></tr>
             <tr><th scope="row">Drill liveness</th><td>The v1 scoped window expired on 14 Nov, before the 18 Nov drill. Sentinel therefore cannot claim a live window blocked drill-day attacks; the evidence review distinguishes pre-drill proofs from drill-day liveness.</td></tr>
             <tr><th scope="row">LLM review</th><td>Invoice 1 was vetoed over a misread timestamp; the prompt now carries the current time. A veto can only refuse, never approve.</td></tr>
-            <tr><th scope="row">Liveness</th><td>The agent window lasts 17,280 blocks (~7 h) and renews only while the guardian runs; the account-rail authenticator expires on 7 Dec 2026.</td></tr>
+            <tr><th scope="row">Liveness</th><td>Guardian and agent run as systemd services. The guardian renews the ~7 h agent window and re-links the 7-day authenticator 48 h before expiry; if the host stops, the window lapses within ~7 h.</td></tr>
             <tr><th scope="row">Legacy v1</th><td>The v1 keys were lost, so rotation was impossible and 1.25 QOR remains locked in the retired v1 vault.</td></tr>
             <tr><th scope="row">Operator key</th><td>Warm in the guardian process, not cold — guardian compromise = owner compromise.</td></tr>
             <tr><th scope="row">PQC tests</th><td><code>vm.etch</code> mocks verify control flow; ML-DSA-87 interop is proven by the live precompile txs.</td></tr>

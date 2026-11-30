@@ -11,7 +11,14 @@
  *   1. renew the agent's scoped window when it runs low
  *   2. auto-issue mandates for pending over-threshold invoices within the
  *      auto-approve ceiling (larger ones wait for a human operator)
- *   3. if logs/KILL exists: close the agent's window + pause the vault
+ *   3. re-link the agent's abstract-account authenticator when less than
+ *      GUARDIAN_AA_RELINK_SECS (48 h) of its 7-day validity remains; never
+ *      when the key is missing or revoked (a human or the kill switch did it)
+ *   4. if logs/KILL exists: revoke the authenticator, close the agent's
+ *      window, pause the vault, write logs/KILLED and exit with status 75.
+ *      The systemd unit does not restart on 75, and while logs/KILLED exists
+ *      the guardian refuses to start, so nothing reopens the rails until a
+ *      human removes it.
  */
 import { StargateClient } from "@cosmjs/stargate";
 import {
@@ -20,23 +27,29 @@ import {
   openEvmWindowMsg,
   closeEvmWindowMsg,
   abstractaccount,
+  fetchAuthenticators,
   type UnifiedAccount,
 } from "@qorechain/sdk";
 import { evmWindowStatus, evmWindowCost } from "@qorechain/evm";
 import { hexToBytes } from "viem";
-import { existsSync, unlinkSync, mkdirSync } from "node:fs";
+import { existsSync, unlinkSync, mkdirSync, writeFileSync } from "node:fs";
 import {
   operatorAccount,
   agentAccount,
+  agentPrivateKey,
   GUARDIAN_POLL_MS,
   RENEW_BLOCKS,
   RENEW_TXS,
   MANDATE_AUTO_MAX_WEI,
   MANDATE_TTL_SECS,
   KILL_FILE,
+  KILLED_FILE,
+  KILL_EXIT_CODE,
+  AA_RELINK_SECS,
   MANDATES_DIR,
 } from "./env.js";
 import { issueMandate } from "./mandate.js";
+import { AUTHENTICATOR_TTL_SECS, buildAgentLinkMsgs } from "../scripts/aa-link.js";
 import { qoreDiana, ADDRESSES, REGISTRY_ABI, VAULT_ABI } from "../agent/config.js";
 import { createPublicClient, createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -47,6 +60,7 @@ const net = getNetwork("testnet");
 const publicClient = createPublicClient({ chain: qoreDiana, transport: http() });
 
 const FEE = { amount: [{ denom: "uqor", amount: "100000" }], gas: "800000" };
+const AA_FEE = { amount: [{ denom: "uqor", amount: "150000" }], gas: "1500000" };
 
 async function accountSequence(address: string) {
   const res = await fetch(`${net.endpoints.rest}/cosmos/auth/v1beta1/accounts/${address}`);
@@ -55,7 +69,7 @@ async function accountSequence(address: string) {
   return { accountNumber: BigInt(acc.account_number ?? "0"), sequence: BigInt(acc.sequence ?? "0") };
 }
 
-async function broadcast(acc: UnifiedAccount, mode: "hybrid" | "classical", messages: any[]): Promise<string> {
+async function broadcast(acc: UnifiedAccount, mode: "hybrid" | "classical", messages: any[], fee = FEE): Promise<string> {
   const { accountNumber, sequence } = await accountSequence(acc.cosmos);
   const signer = new EthNativeSigner(acc, { signMode: mode, rest: net.endpoints.rest });
   const transport = await StargateClient.connect(net.endpoints.rpc);
@@ -64,7 +78,7 @@ async function broadcast(acc: UnifiedAccount, mode: "hybrid" | "classical", mess
       chainId: net.chainId,
       accountNumber,
       sequence,
-      fee: FEE,
+      fee,
       messages,
     });
     return res.transactionHash;
@@ -87,6 +101,29 @@ async function renewWindowIfNeeded(agent: UnifiedAccount): Promise<string | null
   const msg = openEvmWindowMsg({ sender: agent.cosmos, ...WINDOW_SCOPE });
   const tx = await broadcast(agent, "hybrid", [msg]);
   console.log(`[guardian] window renewed: ${tx}`);
+  return tx;
+}
+
+let relinkBlockedLogged = false;
+
+async function relinkAuthenticatorIfNeeded(operator: UnifiedAccount, agentKey: `0x${string}`): Promise<string | null> {
+  const agentHex = privateKeyToAccount(agentKey).address.slice(2).toLowerCase();
+  const auths = await fetchAuthenticators({ rest: net.endpoints.rest, address: operator.cosmos });
+  const auth = auths.find((a) => a.pubkeyHex.toLowerCase() === agentHex);
+  if (!auth || auth.revoked) {
+    if (!relinkBlockedLogged) {
+      console.log(`[guardian] not re-linking: authenticator ${auth ? "revoked" : "missing"} — operator action required`);
+      relinkBlockedLogged = true;
+    }
+    return null;
+  }
+  relinkBlockedLogged = false;
+  const now = Math.floor(Date.now() / 1000);
+  if (Number(auth.expiryUnix) - now >= AA_RELINK_SECS) return null;
+  const expiryUnix = now + AUTHENTICATOR_TTL_SECS;
+  const msgs = await buildAgentLinkMsgs({ operator, agentPrivateKey: agentKey, expiryUnix, rest: net.endpoints.rest });
+  const tx = await broadcast(operator, "hybrid", msgs, AA_FEE);
+  console.log(`[guardian] authenticator re-linked: ${tx} (expires ${new Date(expiryUnix * 1000).toISOString()})`);
   return tx;
 }
 
@@ -184,23 +221,32 @@ async function kill(agent: UnifiedAccount, operator: UnifiedAccount): Promise<bo
 }
 
 async function main() {
+  if (existsSync(KILLED_FILE)) {
+    console.error(`[guardian] ${KILLED_FILE} exists: the kill switch ran. Review, then delete it to resume.`);
+    process.exit(KILL_EXIT_CODE);
+  }
   mkdirSync(MANDATES_DIR, { recursive: true });
   const operator = operatorAccount();
   const agent = agentAccount();
+  const agentKey = agentPrivateKey();
   console.log(`guardian: operator ${operator.evm}, agent ${agent.evm}`);
   for (;;) {
     try {
       if (existsSync(KILL_FILE)) {
         const done = await kill(agent, operator);
         if (done) {
+          writeFileSync(KILLED_FILE, `${new Date().toISOString()} kill switch executed; delete this file after review to resume\n`);
           unlinkSync(KILL_FILE);
-          console.log("[guardian] kill switch executed — vault paused, both rails cut. Exiting; restart after review.");
-          process.exit(0);
+          console.log(`[guardian] kill switch executed — vault paused, both rails cut. Exiting (${KILL_EXIT_CODE}); delete logs/KILLED after review to restart.`);
+          process.exit(KILL_EXIT_CODE);
         }
         // While KILL exists: no renewal, no mandates — nothing reopens.
         continue;
       }
       await renewWindowIfNeeded(agent);
+      await relinkAuthenticatorIfNeeded(operator, agentKey).catch((e) =>
+        console.error(`[guardian] relink error: ${e instanceof Error ? e.message : e}`),
+      );
       await issueDueMandates(operator);
     } catch (e) {
       console.error(`[guardian] poll error: ${e instanceof Error ? e.message : e}`);
