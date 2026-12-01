@@ -37,8 +37,8 @@ requirement.
   in `deployments.testnet.json`.
 - Post-drill hardening and submission support: `scripts/rotate-agent.ts`
   rotation tooling, operator `set-agent` support, env reproducibility fixes,
-  the drill evidence review, threat model, video script, rotation runbook and
-  submission checklist under `docs/`.
+  the drill evidence review, threat model and rotation runbook under `docs/`,
+  plus the demo-video script and submission planning used during the build.
 - v2 rebuild (30 Nov 2026), after the v1 credentials were lost: generated
   fresh operator, agent and vendor credentials locally without printing them,
   redeployed both contracts, registered the PQ keys, opened the scoped

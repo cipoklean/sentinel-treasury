@@ -26,4 +26,6 @@ broadcast/**/dry-run/
 Thumbs.db
 .vercel
 
+
+# local design-review tool output (dev machine only)
 .taste-skill/

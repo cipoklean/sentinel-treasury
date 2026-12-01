@@ -163,6 +163,62 @@
         "confidence": 0.99,
         "reason": "The payment is within all policy caps and the ref appears consistent with invoice id 6, with no concrete anomaly detected."
       }
+    },
+    "7": {
+      "ref": "INV-VIDEO-001",
+      "amountQor": 0.25,
+      "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
+      "submitTx": "0x18c5583c08236737635d21487dfa736ca241fffcd04e3d5410dee4eb937b7477",
+      "submitNativeTx": "4511CDC80C92316D3681920DB60A1C0A6904C777E4BF4B62FD5686A57E13D58B",
+      "outcome": "paid by agent · EVM rail · video demo",
+      "outcomeTx": "0xd775898692950d17087a9009251c43e734ae04ab87b58f79df7f797e4b278e43",
+      "outcomeNativeTx": "EA361F44C35690E6279E9B389DEF0B657E00F6142828C7BDD08D3008EC890CF9",
+      "llm": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "vetoed": false,
+        "confidence": 0.95,
+        "reason": "Invoice is within per-transaction and daily caps, the reference shows no duplicate on available evidence, and no concrete anomaly is present."
+      }
+    },
+    "8": {
+      "ref": "INV-VIDEO-CAP-002",
+      "amountQor": 6,
+      "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
+      "submitTx": "0xfd7ac158e5d3a82f87c0389cdb52bd91db1869f9f659ee8b9b572a6ee3400708",
+      "submitNativeTx": "A792094FE18CD7F492DF02474A500ACDFA1855096EA9B903B9B1B1C9BFECD7F4",
+      "outcome": "refused on chain: over per-tx cap · video demo",
+      "outcomeTx": "0x03dbb72de32934c58a6ff0f86b09a65ad20a911e003f1b11f964928673495440",
+      "outcomeNativeTx": "62142338419241EBAE2EC673513044B701662A49772F6B27F52599AA8B8B6B7A",
+      "llm": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "vetoed": false,
+        "confidence": 0.95,
+        "reason": "The 6 QOR amount exceeds the per-tx cap, but this is a routine policy refusal rather than a concrete anomaly such as a duplicate ref or absurd amount."
+      }
+    },
+    "9": {
+      "ref": "INV-VIDEO-MANDATE-003",
+      "amountQor": 3,
+      "vendor": "0x55DA39D7a2B4d503DDE267441e3a4b31231B03b5",
+      "submitTx": "0x0ad7a55554be1fde9ac41e80620bd09205ffc4b094f5e0b9fec9788d5802d58e",
+      "submitNativeTx": "331DB086BD19EF69A8630826564918B9602AD56FAC07D4465D2877312AB9C69C",
+      "outcome": "refused: mandate required → paid with ML-DSA-87 mandate · video demo",
+      "refusalTx": "0x2729e6d052cfd3511c68bfea64c088a96a8f0975c9f4d2e5036b7b451ef7fa96",
+      "refusalNativeTx": "69FA69CE8F5C8DCB179F1120C1A8D6098B6C4335FC4EB39D4648CC50654AA212",
+      "outcomeTx": "0xaf7c4ac47395a7bf2c617d9267c086408c5799660eab34f59b842a3b422d8011",
+      "outcomeNativeTx": "64CAB03B6EF42591654D8D1C9A85E2A04E6B588165A8E888F6B95C2B94AB1F7A",
+      "mandate": {
+        "file": "logs/mandates/mandate-9.json",
+        "expiry": "1796124072",
+        "expiresAt": "2026-12-01T11:21:12Z",
+        "note": "off-chain operator ML-DSA-87 mandate file; no chain issuance tx"
+      },
+      "llm": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "vetoed": false,
+        "confidence": 0.97,
+        "reason": "Invoice amount is within per-transaction and daily caps, mandate is present, and no duplicate or amount/reference anomaly is evident."
+      }
     }
   },
   "proofTxs": {
@@ -244,6 +300,11 @@
       "tx": "430D05139AC3735575D411BFFD089E5FEB1A3BE2BEF8A2081CBE5821BF4B4687",
       "at": "2026-12-01T01:52Z",
       "trigger": "forced (temporary override) to confirm renewal after the kill-switch fix"
+    },
+    {
+      "tx": "51CC90CB3F7675D5583B4367044454E7F58D962433662417DB2C4429506D876E",
+      "at": "2026-12-01T08:04Z",
+      "trigger": "automatic: fewer than 2,000 blocks left"
     }
   ],
   "abstractAccount": {

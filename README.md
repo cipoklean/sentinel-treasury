@@ -306,19 +306,22 @@ Measured on 1 Dec 2026 unless noted.
   carries a 4,627-byte ML-DSA-87 signature (4,804 bytes of calldata), and the
   vault verifies it with `pqcVerify`, using 258,438 gas in total. A plain `pay`
   uses 137,074 gas, and an on-chain refusal 55,225–62,200 gas.
-- **Every cited hash resolves.** All 87 transaction hashes cited across the
-  README, docs, site and deployment file were found on chain (55 native, 32
+- **Every cited hash resolves.** All 103 transaction hashes cited across the
+  README, docs, site and deployment file were found on chain (63 native, 40
   EVM), each with a success code.
-- **Live results.** 6 invoices: 4 paid (one through the account rail, one with
-  a mandate), 2 refusals on chain, and 1 LLM veto off chain. 4.75 QOR settled,
-  and all 6 signed receipts re-verify.
+- **Live results.** 9 invoices: 6 paid (one through the account rail, two with
+  an ML-DSA-87 mandate), 4 refusals on chain, and 1 LLM veto off chain. 8 QOR
+  settled, and all 10 signed receipts re-verify. Invoices 7–9
+  (`INV-VIDEO-001`/`CAP-002`/`MANDATE-003`) are the demo-video sequence: an
+  ordinary payment, an over-cap refusal and a mandate-required payment, all
+  recorded live in one take.
 - **Board latency.** Three `/api/state` requests on Vercel returned HTTP 200 in
   0.06–0.63 s. Cold starts seed from a committed snapshot, then scan at most
   12 chunks of 8,000 blocks per request within a 10 s budget.
 - **Unattended operation.** The guardian service renewed the agent window on
-  its own at 30 Nov 18:42 and 1 Dec 00:54 UTC, 6.2 h apart, with 0 crash
-  restarts. Every renewal is listed under `guardianWindowRenewals` in
-  `deployments.testnet.json`.
+  its own at 30 Nov 18:42, 1 Dec 00:54 and 1 Dec 08:04 UTC, roughly 6 h apart,
+  with 0 crash restarts. Every renewal is listed under
+  `guardianWindowRenewals` in `deployments.testnet.json`.
 - **Tests.** 16/16 Foundry tests and 7/7 guardian kill-switch unit tests
   (mocked chain, `pnpm test:guardian`) pass, and `pnpm typecheck` is clean.
   A fresh clone of the public repo passed `forge test`, `pnpm typecheck`,
@@ -350,7 +353,7 @@ dashboard/                   state.ts (chain-derived state), serve.ts, snapshot,
 api/state.ts                 Vercel function → dashboard/state.ts
 web/                         landing page, /dashboard board, assets
 docs/                        threat model, Q-Day drill review, rotation runbook,
-                             video script, submission checklist, legacy-v1/receipts.json
+                             legacy-v1/receipts.json
 deployments.testnet.json     every address and tx hash (v2 + legacy v1)
 AI_USAGE.md                  AI-Native award documentation
 ```
