@@ -14,15 +14,21 @@ terminal profile, large font, and prepare every command before recording.
 Complete these first; otherwise the video will show history rather than a live
 system:
 
-1. Run the rotation in `docs/ROTATION.md`.
-2. Copy the fresh key material into `.env.agent` and `.env.agent.hot` correctly.
-3. Start `pnpm guardian` in one terminal.
-4. Start `pnpm agent` in another terminal.
-5. Confirm `pnpm rotate-agent status` shows the fresh agent, a live scoped
-   window, a linked authenticator and the correct vault agent.
+1. Confirm both services are running: `systemctl --user status sentinel-guardian sentinel-agent`.
+   Do not start `pnpm guardian` or `pnpm agent` by hand while the services run;
+   two agents would race on the same invoices.
+2. Reopen the vendor's registry-scoped window; it lapses about 7 hours after it
+   is opened:
+   `QORE_WINDOW_TARGETS=0x9Be1c6BA986f04ae6f35b94CEd2bCb2D9C8dcDb2 QORE_WINDOW_BLOCKS=17280 QORE_WINDOW_TXS=10 QORE_WINDOW_MAX_UQOR=1000000 npx tsx --env-file=.env.vendor scripts/window.ts open`
+3. Check funds: the vault needs at least 3.25 QOR for the sequence below, and
+   the agent account must cover its window renewals (0.1 QOR each, about four a day).
+4. Confirm `pnpm rotate-agent status` shows the v2 vault agent, a live scoped
+   window, the linked authenticator and the selector-scoped rule.
+5. Open two terminal tabs following the services:
+   `journalctl --user -u sentinel-agent -f` and `journalctl --user -u sentinel-guardian -f`.
 6. Have the live dashboard open: `/dashboard`.
 7. Have the landing page open at the architecture diagram.
-8. Prepare three terminal tabs but do not type commands live if avoidable.
+8. Prepare a third tab for the vendor commands; paste rather than type them live.
 
 Recommended invoice sequence:
 
@@ -90,7 +96,7 @@ Do not say the old drill key is revoked; it is retired because the v1 operator k
 
 ### 0:58–1:25 — Ordinary autonomous payment
 
-**Visual:** submit the 0.25 QOR invoice, switch to agent terminal, then
+**Visual:** submit the 0.25 QOR invoice, switch to the agent journal tab, then
 dashboard update.
 
 **Narration:**
@@ -148,13 +154,9 @@ table.
 > had expired before drill day, so Sentinel cannot claim a live window blocked
 > an attack that day. What was proven is stronger than a demo claim: target
 > scoping, selector-scoped account execution, payout refusals and ML-DSA-87
-> mandates all work in real transactions — and the compromised key has a
-> defined rotation path.”
-
-If rotation has completed, add:
-
-> “That rotation has now been executed: the old authenticator is revoked and
-> the fresh key is operating under the same bounds.”
+> mandates all work in real transactions. When the v1 credentials were lost,
+> the drill-exposed system was retired and rebuilt with fresh keys; that key
+> controls nothing here.”
 
 ### 2:45–2:55 — Close
 
@@ -187,6 +189,8 @@ End on the live dashboard.
 - [ ] It says “UTC-day cap”, not “rolling daily cap”.
 - [ ] It does not claim a drill-day live-window defense unless real evidence is
       shown.
+- [ ] It does not say the drill-exposed key was rotated or revoked; v1 was
+      retired and rebuilt.
 - [ ] It shows a fresh v2 payment.
 - [ ] It shows a fresh refusal.
 - [ ] It shows the mandate-required → ML-DSA-87 mandate → paid arc.

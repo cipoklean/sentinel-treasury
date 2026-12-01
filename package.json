@@ -19,8 +19,8 @@
     "dashboard": "tsx dashboard/serve.ts",
     "receipts:export": "tsx scripts/export-receipts.ts",
     "snapshot": "tsx scripts/snapshot.ts",
-    "deploy:testnet": "forge script script/Deploy.s.sol --rpc-url qorechain_testnet --broadcast",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:guardian": "node --import tsx --test guardian/kill.test.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",

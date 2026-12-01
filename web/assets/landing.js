@@ -25,7 +25,7 @@ const tx = (h, cls = "ok", label) => `<span class="outcome ${cls}">${label ?? ""
 
 const EVIDENCE = [
   ["Autonomous agent", "<code>agent/</code> loop scans the registry, LLM-reviews, signs an EIP-712 receipt and pays a third-party vendor.", tx(T.paid, "ok", "paid invoice 2")],
-  ["Third-party vendor", "The vendor submitted all five invoices as itself — it needed its own ML-DSA-87 key and a registry-scoped window to act at all.", `${tx(T.vendorPqc, "chain", "pqc")}<br/>${tx(T.vendorWindow, "chain", "window")}<br/>${tx(T.vendorSubmit, "chain", "submit invoice 2")}`],
+  ["Third-party vendor", "The vendor submitted every invoice as itself — it needed its own ML-DSA-87 key and a registry-scoped window to act at all.", `${tx(T.vendorPqc, "chain", "pqc")}<br/>${tx(T.vendorWindow, "chain", "window")}<br/>${tx(T.vendorSubmit, "chain", "submit invoice 2")}`],
   ["Scoped EVM window", "<code>allowed_targets</code> = vault + registry, 17,280 blocks, 20 txs, 4 QOR tx-value + gas budget.", tx(T.window, "chain", "open")],
   ["Target limits", "Out-of-scope transfer from the agent EOA to <code>0x…dEaD</code>.", `<span class="outcome chain">rejected</span>at broadcast · <span class="muted">"window does not list 0x…dEaD as an allowed recipient" · no tx exists</span>`],
   ["Smart-account spending rules", "<code>x/abstractaccount</code> rule <code>sentinel-agent-evm</code> scoped to <code>pay</code> + <code>payWithMandate</code> selectors.", `${tx(T.aaLink, "chain", "link")}<br/><span class="muted">selector-scoped from the first link</span>`],

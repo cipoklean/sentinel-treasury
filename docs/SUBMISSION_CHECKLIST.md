@@ -16,7 +16,7 @@ Use UTC, not local time, for the deadline.
 | Featured image | `web/assets/og.png` | upload/select on hackathon page if not already set |
 | Testnet addresses | `deployments.testnet.json`, README, live site | use the v2 addresses on the project page |
 | Video, max 3 minutes | script in `docs/VIDEO_SCRIPT.md` | record/upload/link |
-| Live demo / dashboard | `https://sentinel-liart-kappa.vercel.app` | redeploy the v2 evidence updates |
+| Live demo / dashboard | `https://sentinel-liart-kappa.vercel.app` | Vercel redeploys on every push to `main`; confirm after the final push |
 | QoreChain usage evidence | `deployments.testnet.json` | current v2 transactions are recorded |
 
 ## Critical path before submission
@@ -26,15 +26,19 @@ Use UTC, not local time, for the deadline.
    - v2 was deployed on 30 Nov with fresh operator, agent, vendor and contracts.
    - `docs/ROTATION.md` is retained for future v2 rotations.
 
-2. **Restore and preserve live operation**
-   - Keep `.env.agent` and `.env.agent.hot` correct and local.
-   - Run `pnpm guardian` and `pnpm agent` for live demos.
+2. **Keep it live through judging (6–15 Dec)**
+   - The guardian and agent run as systemd user services (`sentinel-guardian`,
+     `sentinel-agent`); do not start second copies by hand.
+   - Each automatic window renewal costs the agent 0.1 QOR, about four a day.
+     Top up the agent account before 6 Dec so it lasts until 15 Dec.
+   - The guardian re-links the 7-day authenticator 48 h before expiry.
 
 3. **Fresh v2 evidence produced**
    - ordinary payment: invoice 2, `684F8F65…`;
    - over-cap refusal: invoice 3, `E3B975C6…`;
    - mandate refusal followed by `payWithMandate`: invoice 4, `9930437E…` / `6404F3E1…`;
    - account-rail payment: invoice 5, `773AFAFA…`;
+   - post-fix LLM approval and payment: invoice 6, `1B4FDF84…`;
    - receipts and snapshot exported.
 
 4. **Evidence updated**
@@ -50,7 +54,7 @@ Use UTC, not local time, for the deadline.
 
 6. **Update the hackathon project page**
    - upload/link the video;
-   - update addresses if the agent address changed;
+   - replace every address with the v2 addresses (all of them changed in the rebuild);
    - correct copy inconsistencies;
    - confirm the featured image and live URL.
 
@@ -62,8 +66,8 @@ Make the public copy match the implementation exactly:
 - Describe the LLM as **veto-only**, never as an approver.
 - Do not claim the original scoped window was live throughout drill day; it
   expired before 18 November. The accurate claim is that the enforcement
-  mechanisms were proven in real transactions and that post-drill key replacement is
-  part of the security lifecycle.
+  mechanisms were proven in real transactions, and that the drill-exposed
+  system was retired and rebuilt with fresh keys after its credentials were lost.
 - Emphasize the actual differentiator: **two independent protocol-level rails
   plus in-contract ML-DSA-87 mandate verification plus a chain-rebuilt evidence
   board**.
@@ -86,8 +90,8 @@ Suggested concise description:
 - [x] fresh payment visible on chain and dashboard (invoice 2, `684F8F65…`)
 - [x] fresh refusal visible on chain and dashboard (invoice 3, `E3B975C6…`)
 - [x] fresh mandate payment visible on chain and dashboard (invoice 4, `6404F3E1…`)
-- [ ] live API/dashboard loads without errors
-- [ ] README quickstart matches real commands
+- [x] live API/dashboard loads without errors
+- [x] README quickstart matches real commands (clean-checkout run, 1 Dec)
 
 ### QoreChain technology usage — 25%
 
@@ -99,25 +103,25 @@ Suggested concise description:
 
 ### Post-quantum correctness/security — 20%
 
-- [ ] custody split explained accurately
+- [x] custody split explained accurately
 - [x] drill-exposed v1 key controls nothing in v2 (rotation impossible after v1 key loss; documented)
-- [ ] mandate message domain separation explained
-- [ ] limits of test coverage disclosed
-- [ ] drill evidence is honest, including missing drill-day liveness
+- [x] mandate message domain separation explained
+- [x] limits of test coverage disclosed
+- [x] drill evidence is honest, including missing drill-day liveness
 - [ ] `pnpm drill-evidence` output matches `docs/QDAY_DRILL.md`
 
 ### Originality — 15%
 
 - [ ] positioning is not “AI pays invoices”
-- [ ] positioning centers parallel protocol rails and post-quantum mandate verification
-- [ ] chain-rebuilt evidence board is shown as a verification surface
+- [x] positioning centers parallel protocol rails and post-quantum mandate verification
+- [x] chain-rebuilt evidence board is shown as a verification surface
 
 ### Clarity / UX / documentation — 15%
 
 - [ ] video is understandable without sound-on-terminal reading
-- [ ] README links rotation, drill, threat model and AI usage docs
+- [x] README links rotation, drill, threat model and AI usage docs
 - [ ] dashboard is readable and not overloaded
-- [ ] known limitations remain visible
+- [x] known limitations remain visible
 
 ## Final freeze rules
 
@@ -131,6 +135,10 @@ After 1 December:
 - leave enough time to upload the video and verify it plays from a logged-out
   browser.
 
+Exception approved on 1 December: the guardian kill-switch retry fix (skip
+steps already done, retry only after the poll interval, halt after 3 failed
+rounds), with unit tests.
+
 ## User-account-only actions
 
 These cannot be completed from the repository alone:
@@ -141,4 +149,5 @@ These cannot be completed from the repository alone:
 - record/upload the video;
 - edit hackathon project-page fields;
 - accept hackathon terms or submit the final form;
-- deploy the updated site to the Vercel account.
+- confirm the Vercel deployment matches `main` after the final push;
+- top up the agent account for window renewals through 15 December.

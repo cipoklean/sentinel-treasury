@@ -62,7 +62,7 @@ decision component inside several independent enforcement boundaries.
 | Operator key-status check | `PolicyVault` + `pqcKeyStatus` | Admin functions require the operator account to retain a registered, possession-proven PQC key. |
 | Custody split | Key management | The hot agent cannot open or widen its own window because it does not hold PQC recovery material. |
 | LLM veto-only design | `agent/policy.ts` + `agent/llm.ts` | Model output can block but never create authority. |
-| Kill switch | `guardian/` | Operator can pause the vault, close the agent window and revoke the authenticator. |
+| Kill switch | `guardian/` | Revokes the authenticator, closes the agent window and pauses the vault; skips completed steps and halts after 3 failed rounds. |
 
 ## Attack scenarios
 
@@ -215,16 +215,24 @@ live state.
 
 ## Kill-switch ordering
 
-For an active compromise, the safest order is:
+Creating `logs/KILL` makes the guardian run, in this order:
 
-1. Pause the vault as operator.
-2. Revoke the agent authenticator.
-3. Close the agent window if it is still live.
-4. Rotate the agent key and update `PolicyVault.agent`.
-5. Resume only after fresh payment/refusal evidence is produced.
+1. Revoke the agent authenticator (cuts the account rail).
+2. Close the agent window if it is still live (cuts the EOA rail).
+3. Open an operator EVM window if one is needed for the next step.
+4. Pause the vault.
 
-`guardian/` implements the operational kill-switch path;
-`docs/ROTATION.md` implements the replacement path.
+The two rails go first because each is a single native transaction with no
+prerequisite, and once both are cut the agent key has no way in. The pause
+needs an operator EVM window, so it comes last as the contract-level backstop.
+Steps that are already done are skipped. A failed round is retried only after
+the poll interval, and after 3 failed rounds in a row the guardian stops
+broadcasting and logs loudly until a human acts. A completed kill writes
+`logs/KILLED`, and the guardian refuses to start while that file exists.
+
+Afterwards, rotate the agent key and update `PolicyVault.agent`
+(`docs/ROTATION.md`), and resume only after fresh payment/refusal evidence is
+produced.
 
 ## Non-goals
 

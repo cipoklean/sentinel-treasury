@@ -39,11 +39,24 @@ requirement.
   rotation tooling, operator `set-agent` support, env reproducibility fixes,
   the drill evidence review, threat model, video script, rotation runbook and
   submission checklist under `docs/`.
+- v2 rebuild (30 Nov 2026), after the v1 credentials were lost: generated
+  fresh operator, agent and vendor credentials locally without printing them,
+  redeployed both contracts, registered the PQ keys, opened the scoped
+  windows, linked the selector-scoped account rule, and re-ran every proof
+  transaction. Also fixed the LLM prompt's missing current time (verified by a
+  fresh paid invoice), made the dashboard seed from a committed snapshot with
+  bounded scans, added the guardian's automatic authenticator re-link, and set
+  up the systemd services.
+- Kill-switch retry fix (1 Dec): the guardian skips steps that are already
+  done, retries only after the poll interval, halts after 3 failed rounds, and
+  is covered by mocked unit tests (`pnpm test:guardian`).
 
 **Human:**
 
 - Product direction and track choice (Advanced / Post-Quantum AI Agents).
-- Funded the operator account from their personal testnet wallet.
+- Funded the v1 and v2 operator accounts from their personal testnet wallet.
+- Encrypted the v2 credential backup with a passphrase only they know, and
+  placed the LLM API key in the local env file themselves.
 - Hackathon registration, project-page setup, Q-Day Drill registration, and
   all acceptance of terms.
 - Reviewed and approved each architectural decision and every on-chain

@@ -14,8 +14,10 @@
  *   3. re-link the agent's abstract-account authenticator when less than
  *      GUARDIAN_AA_RELINK_SECS (48 h) of its 7-day validity remains; never
  *      when the key is missing or revoked (a human or the kill switch did it)
- *   4. if logs/KILL exists: revoke the authenticator, close the agent's
- *      window, pause the vault, write logs/KILLED and exit with status 75.
+ *   4. if logs/KILL exists: already-done steps are skipped, failed rounds retry
+ *      after the poll interval, and after 3 failed rounds in a row the guardian
+ *      stops broadcasting and logs loudly until a human acts; a completed kill
+ *      writes logs/KILLED and exits with status 75.
  *      The systemd unit does not restart on 75, and while logs/KILLED exists
  *      the guardian refuses to start, so nothing reopens the rails until a
  *      human removes it.
@@ -32,6 +34,7 @@ import {
 } from "@qorechain/sdk";
 import { evmWindowStatus, evmWindowCost } from "@qorechain/evm";
 import { hexToBytes } from "viem";
+import { createKillController, type KillStep } from "./kill.js";
 import { existsSync, unlinkSync, mkdirSync, writeFileSync } from "node:fs";
 import {
   operatorAccount,
@@ -162,38 +165,9 @@ async function issueDueMandates(operator: UnifiedAccount) {
   }
 }
 
-/**
- * Kill switch, best-effort per step so one failing rail can't wedge the rest:
- *   1. revoke the agent's abstract-account authenticator (cuts the AA rail)
- *   2. close the agent's scoped EVM window (cuts the EOA rail)
- *   3. pause the vault (contract wall — stops even in-policy payments)
- * Returns true once every step has landed; the KILL marker is only removed
- * then. While it exists, renewal and mandate issuance stay suspended — the
- * guardian must never reopen what it just closed.
- */
-async function kill(agent: UnifiedAccount, operator: UnifiedAccount): Promise<boolean> {
-  let ok = true;
-  const step = async (name: string, fn: () => Promise<string>) => {
-    try {
-      console.log(`[guardian] ${name}: ${await fn()}`);
-    } catch (e) {
-      ok = false;
-      console.error(`[guardian] ${name} failed: ${e instanceof Error ? e.message : e}`);
-    }
-  };
-
-  await step("authenticator revoked", () =>
-    broadcast(operator, "hybrid", [
-      abstractaccount.revokeAuthenticator({
-        owner: operator.cosmos,
-        accountAddress: operator.cosmos,
-        scheme: "secp256k1",
-        pubkey: hexToBytes(agent.evm as `0x${string}`),
-      }),
-    ]),
-  );
-  await step("agent window closed", () => broadcast(agent, "hybrid", [closeEvmWindowMsg(agent.cosmos)]));
-
+function killSteps(agent: UnifiedAccount, operator: UnifiedAccount): KillStep[] {
+  const agentHex = agent.evm.slice(2).toLowerCase();
+  const paused = async () => (await publicClient.readContract({ address: ADDRESSES.vault, abi: VAULT_ABI, functionName: "paused" })) as boolean;
   const opEnv = Object.fromEntries(
     readFileSync(join(import.meta.dirname, "..", ".env"), "utf8")
       .split(/\r?\n/)
@@ -202,22 +176,56 @@ async function kill(agent: UnifiedAccount, operator: UnifiedAccount): Promise<bo
       .map((m) => [m[1], m[2]]),
   );
   const opKey = privateKeyToAccount(opEnv.PRIVATE_KEY as `0x${string}`);
-  const w = await evmWindowStatus({ rest: net.endpoints.rest, address: operator.cosmos });
-  if (!w.live) {
-    const perTx = evmWindowCost({ gas: 3_000_000n, maxFeePerGas: 250_000_000_000n });
-    const open = openEvmWindowMsg({ sender: operator.cosmos, blocks: 600n, maxTxs: 3n, maxValue: perTx * 3n });
-    await step("operator window opened", () => broadcast(operator, "hybrid", [open]));
-  }
-  await step("vault paused", async () => {
-    const opWallet = createWalletClient({ account: opKey, chain: qoreDiana, transport: http() });
-    return opWallet.writeContract({
-      address: ADDRESSES.vault,
-      abi: VAULT_ABI,
-      functionName: "setPaused",
-      args: [true],
-    });
-  });
-  return ok;
+  return [
+    {
+      name: "authenticator revoked",
+      isDone: async () => {
+        const auths = await fetchAuthenticators({ rest: net.endpoints.rest, address: operator.cosmos });
+        const auth = auths.find((a) => a.pubkeyHex.toLowerCase() === agentHex);
+        return !auth || auth.revoked;
+      },
+      run: () => broadcast(operator, "hybrid", [
+        abstractaccount.revokeAuthenticator({
+          owner: operator.cosmos,
+          accountAddress: operator.cosmos,
+          scheme: "secp256k1",
+          pubkey: hexToBytes(agent.evm as `0x${string}`),
+        }),
+      ]),
+    },
+    {
+      name: "agent window closed",
+      isDone: async () => {
+        const w = await evmWindowStatus({ rest: net.endpoints.rest, address: agent.cosmos });
+        return !w.found || !w.live;
+      },
+      run: () => broadcast(agent, "hybrid", [closeEvmWindowMsg(agent.cosmos)]),
+    },
+    {
+      name: "operator window opened",
+      isDone: async () => {
+        if (await paused()) return true;
+        const w = await evmWindowStatus({ rest: net.endpoints.rest, address: operator.cosmos });
+        return !!w.live;
+      },
+      run: () => {
+        const perTx = evmWindowCost({ gas: 3_000_000n, maxFeePerGas: 250_000_000_000n });
+        const open = openEvmWindowMsg({ sender: operator.cosmos, blocks: 600n, maxTxs: 3n, maxValue: perTx * 3n });
+        return broadcast(operator, "hybrid", [open]);
+      },
+    },
+    {
+      name: "vault paused",
+      isDone: paused,
+      run: async () => {
+        const opWallet = createWalletClient({ account: opKey, chain: qoreDiana, transport: http() });
+        const hash = await opWallet.writeContract({ address: ADDRESSES.vault, abi: VAULT_ABI, functionName: "setPaused", args: [true] });
+        const receipt = await publicClient.waitForTransactionReceipt({ hash });
+        if (receipt.status !== "success") throw new Error(`setPaused receipt status ${receipt.status}`);
+        return hash;
+      },
+    },
+  ];
 }
 
 async function main() {
@@ -229,25 +237,26 @@ async function main() {
   const operator = operatorAccount();
   const agent = agentAccount();
   const agentKey = agentPrivateKey();
+  const killer = createKillController();
   console.log(`guardian: operator ${operator.evm}, agent ${agent.evm}`);
   for (;;) {
     try {
       if (existsSync(KILL_FILE)) {
-        const done = await kill(agent, operator);
-        if (done) {
+        // While KILL exists: no renewal, no mandates — nothing reopens.
+        if ((await killer.tick(killSteps(agent, operator))) === "completed") {
           writeFileSync(KILLED_FILE, `${new Date().toISOString()} kill switch executed; delete this file after review to resume\n`);
           unlinkSync(KILL_FILE);
           console.log(`[guardian] kill switch executed — vault paused, both rails cut. Exiting (${KILL_EXIT_CODE}); delete logs/KILLED after review to restart.`);
           process.exit(KILL_EXIT_CODE);
         }
-        // While KILL exists: no renewal, no mandates — nothing reopens.
-        continue;
+      } else {
+        killer.reset();
+        await renewWindowIfNeeded(agent);
+        await relinkAuthenticatorIfNeeded(operator, agentKey).catch((e) =>
+          console.error(`[guardian] relink error: ${e instanceof Error ? e.message : e}`),
+        );
+        await issueDueMandates(operator);
       }
-      await renewWindowIfNeeded(agent);
-      await relinkAuthenticatorIfNeeded(operator, agentKey).catch((e) =>
-        console.error(`[guardian] relink error: ${e instanceof Error ? e.message : e}`),
-      );
-      await issueDueMandates(operator);
     } catch (e) {
       console.error(`[guardian] poll error: ${e instanceof Error ? e.message : e}`);
     }

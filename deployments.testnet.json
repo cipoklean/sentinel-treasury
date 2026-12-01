@@ -224,6 +224,28 @@
       "tx": "773AFAFA30F26B65F80A83F08ECE099B850573BA8FCB580AD24739BD251F5E5A"
     }
   ],
+  "guardianWindowRenewals": [
+    {
+      "tx": "C34C9806C72CAEF2DCE4D16E43198ED0553203990FFC356291794EEEAC2D2594",
+      "at": "2026-11-30T12:29Z",
+      "trigger": "forced (temporary GUARDIAN_RENEW_BLOCKS override) to test the systemd service"
+    },
+    {
+      "tx": "4B3E64B63A16B154B265EE2D6F486C9C982761E2EE8CC78F709D0895D1BF7CE6",
+      "at": "2026-11-30T18:42Z",
+      "trigger": "automatic: fewer than 2,000 blocks left"
+    },
+    {
+      "tx": "E82DCEBDEF8E2CFCF8A99AA55651A93AB4E7A8152F42CDBB0D39CB72B7B5BBF8",
+      "at": "2026-12-01T00:54Z",
+      "trigger": "automatic: fewer than 2,000 blocks left"
+    },
+    {
+      "tx": "430D05139AC3735575D411BFFD089E5FEB1A3BE2BEF8A2081CBE5821BF4B4687",
+      "at": "2026-12-01T01:52Z",
+      "trigger": "forced (temporary override) to confirm renewal after the kill-switch fix"
+    }
+  ],
   "abstractAccount": {
     "account": "qor1608jj9mvs74flwqhplmppy6yc56tpsa870kdum",
     "authenticator": "0x6c58C3180CAEedAd50E7D8E04324B120fc6C4F65",
