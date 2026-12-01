@@ -353,7 +353,6 @@ docs/                        threat model, Q-Day drill review, rotation runbook,
                              video script, submission checklist, legacy-v1/receipts.json
 deployments.testnet.json     every address and tx hash (v2 + legacy v1)
 AI_USAGE.md                  AI-Native award documentation
-tools/cover.py               cover-image generator
 ```
 
 ## Local Development & Verification
