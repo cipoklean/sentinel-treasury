@@ -10,7 +10,8 @@
  * Each poll:
  *   1. renew the agent's scoped window when it runs low
  *   2. auto-issue mandates for pending over-threshold invoices within the
- *      auto-approve ceiling (larger ones wait for a human operator)
+ *      auto-approve ceiling only after the vault has refused them with
+ *      "mandate required" (larger ones wait for a human operator)
  *   3. re-link the agent's abstract-account authenticator when less than
  *      GUARDIAN_AA_RELINK_SECS (48 h) of its 7-day validity remains; never
  *      when the key is missing or revoked (a human or the kill switch did it)
@@ -52,6 +53,7 @@ import {
   MANDATES_DIR,
 } from "./env.js";
 import { issueMandate } from "./mandate.js";
+import { mandateRefusalSeen } from "./refusals.js";
 import { AUTHENTICATOR_TTL_SECS, buildAgentLinkMsgs } from "../scripts/aa-link.js";
 import { qoreDiana, ADDRESSES, REGISTRY_ABI, VAULT_ABI } from "../agent/config.js";
 import { createPublicClient, createWalletClient, http } from "viem";
@@ -159,6 +161,7 @@ async function issueDueMandates(operator: UnifiedAccount) {
       args: [vendor],
     })) as boolean;
     if (!vendorAllowed) continue;
+    if (!(await mandateRefusalSeen(publicClient, ADDRESSES.vault, id))) continue;
     const expiry = BigInt(Math.floor(Date.now() / 1000) + MANDATE_TTL_SECS);
     const file = await issueMandate(operator, id, vendor, amount, expiry);
     console.log(`[guardian] mandate issued for invoice ${id} -> ${file}`);
